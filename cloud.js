@@ -1,0 +1,149 @@
+// All app data lives in Supabase. The browser keeps only the login token (sb_rt).
+(function () {
+  var real = window.localStorage, P = Storage.prototype;
+  var rGet = P.getItem.bind(real), rSet = P.setItem.bind(real), rDel = P.removeItem.bind(real);
+  var mem = {}, pending = {}, stamps = {}, ready = false, queued = false, token, uid, expires = 0, last = 0;
+
+  function http(method, path, body, headers) {
+    var x = new XMLHttpRequest();
+    x.open(method, SB_URL + path, false); // synchronous: the app reads its data synchronously
+    x.setRequestHeader("apikey", SB_KEY);
+    x.setRequestHeader("Content-Type", "application/json");
+    if (token) x.setRequestHeader("Authorization", "Bearer " + token);
+    for (var h in headers || {}) x.setRequestHeader(h, headers[h]);
+    x.send(body ? JSON.stringify(body) : null);
+    if (x.status >= 300) { var e = new Error(x.responseText); e.status = x.status; throw e; }
+    return x.responseText ? JSON.parse(x.responseText) : null;
+  }
+  function auth(type, body) {
+    token = null;
+    var r = http("POST", "/auth/v1/token?grant_type=" + type, body);
+    token = r.access_token; uid = r.user.id; expires = Date.now() + (r.expires_in - 60) * 1000;
+    rSet("sb_rt", r.refresh_token);
+  }
+  function auto() { return !!(window.SB_EMAIL && window.SB_PASS); }
+  function signIn() { auth("password", { email: SB_EMAIL, password: SB_PASS }); }
+  function fresh() {
+    if (Date.now() <= expires) return;
+    var rt = rGet("sb_rt");
+    if (!rt) return signIn();
+    try { auth("refresh_token", { refresh_token: rt }); }
+    catch (e) { if (!auto() || (e.status !== 400 && e.status !== 401)) throw e; signIn(); }
+  }
+
+  function screen(html) {
+    function show() {
+      var d = document.getElementById("sbx") || document.body.appendChild(document.createElement("div"));
+      d.id = "sbx"; d.dir = "rtl";
+      d.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#0f766e;color:#fff;display:grid;place-content:center;gap:10px;text-align:center;padding:24px;font:16px Cairo,sans-serif";
+      d.innerHTML = html;
+    }
+    document.body ? show() : addEventListener("DOMContentLoaded", show);
+  }
+  function login(msg) {
+    screen("<b>" + (msg || "تسجيل الدخول") + '</b><input id="sbm" type="email" placeholder="الإيميل" dir="ltr"><input id="sbp" type="password" placeholder="كلمة السر" dir="ltr"><button id="sbb">دخول</button>');
+    document.addEventListener("click", function (e) {
+      if (e.target.id !== "sbb") return;
+      try { auth("password", { email: document.getElementById("sbm").value.trim(), password: document.getElementById("sbp").value }); location.reload(); }
+      catch (err) { alert("فشل الدخول، راجع البيانات والنت"); }
+    });
+  }
+
+  function flush() {
+    queued = false;
+    var keys = Object.keys(pending);
+    if (!keys.length) return true;
+    try {
+      fresh();
+      var rows = keys.map(function (k) { return { owner: uid, k: k, v: pending[k] }; });
+      http("POST", "/rest/v1/kv?on_conflict=owner,k&select=k,updated_at", rows, { Prefer: "resolution=merge-duplicates,return=representation" })
+        .forEach(function (x) { stamps[x.k] = x.updated_at; });
+      pending = {};
+      var box = document.getElementById("sbx"); if (box) box.remove();
+      return true;
+    } catch (e) {
+      screen("<b>الحفظ فشل، راجع النت</b><span>ما تقفلش التطبيق، هنحاول تاني</span>");
+      return false;
+    }
+  }
+  function write(k, v) {
+    if (v === null) delete mem[k]; else mem[k] = v;
+    if (!ready) return;
+    pending[k] = v;
+    if (!queued) { queued = true; queueMicrotask(flush); }
+  }
+
+  var api = {
+    getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+    setItem: function (k, v) { v = String(v); if (mem[k] !== v) write(String(k), v); },
+    removeItem: function (k) { if (k in mem) write(k, null); },
+    clear: function () { Object.keys(mem).forEach(api.removeItem); },
+    key: function (i) { var k = Object.keys(mem)[i]; return k === undefined ? null : k; }
+  };
+  var proxy = new Proxy(mem, {
+    get: function (t, p) { return p === "length" ? Object.keys(t).length : api.hasOwnProperty(p) ? P[p] : t[p]; },
+    set: function (t, p, v) { proxy.setItem(p, v); return true; },
+    deleteProperty: function (t, p) { proxy.removeItem(p); return true; }
+  });
+  // override on the prototype, so the app's own permission hook wraps these
+  Object.keys(api).forEach(function (n) {
+    var native = P[n];
+    P[n] = function () { return (this === proxy ? api[n] : native).apply(this, arguments); };
+  });
+  Object.defineProperty(window, "localStorage", { configurable: true, value: proxy });
+
+  // replaces IndexedDB for order images
+  window.kvImages = {
+    get: function (id) { var v = proxy.getItem("img:" + JSON.stringify(id)); return { result: v ? JSON.parse(v).val : undefined }; },
+    put: function (val, id) { proxy.setItem("img:" + JSON.stringify(id), JSON.stringify({ val: val })); return {}; },
+    delete: function (id) { proxy.removeItem("img:" + JSON.stringify(id)); return {}; },
+    getAllKeys: function () { return { result: Object.keys(mem).filter(function (k) { return k.indexOf("img:") === 0; }).map(function (k) { return JSON.parse(k.slice(4)); }) }; },
+    getAll: function () { var s = this; return { result: s.getAllKeys().result.map(function (id) { return s.get(id).result; }) }; },
+    clear: function () { var s = this; s.getAllKeys().result.forEach(function (id) { s.delete(id); }); return {}; }
+  };
+
+  if (!window.SB_URL || !window.SB_KEY) return screen("<b>تعذر تشغيل التطبيق</b>");
+  if (!rGet("sb_rt") && !auto()) return login();
+  try {
+    fresh();
+    http("GET", "/rest/v1/kv?select=k,v,updated_at&limit=1000").forEach(function (x) { stamps[x.k] = x.updated_at; if (x.v !== null) mem[x.k] = x.v; });
+  } catch (e) {
+    if (!auto() && (e.status === 400 || e.status === 401)) return login("سجّل الدخول من جديد");
+    return screen('<b>مفيش اتصال، راجع النت</b><button onclick="location.reload()">حاول تاني</button>');
+  }
+  ready = true;
+
+  // move data left in the browser by the previous version, then erase it
+  var old = Object.keys(real).filter(function (k) { return /^(film_|kpst|kbst|kpusers|kblang)/.test(k); });
+  old.forEach(function (k) { if (!(k in stamps)) write(k, rGet(k)); });
+  if (flush()) old.concat("sb_base").forEach(rDel);
+
+  ["pointerdown", "keydown"].forEach(function (n) { addEventListener(n, function () { last = Date.now(); }, true); });
+  addEventListener("beforeunload", function (e) { if (Object.keys(pending).length) e.preventDefault(); });
+  var check = async function () {
+    if (!flush()) return;
+    try {
+      fresh();
+      var r = await fetch(SB_URL + "/rest/v1/kv?select=k,updated_at&limit=1000", { headers: { apikey: SB_KEY, Authorization: "Bearer " + token } });
+      if (!r.ok) return;
+      var changed = (await r.json()).some(function (x) { return stamps[x.k] !== x.updated_at; });
+      var a = document.activeElement;
+      if (changed && !Object.keys(pending).length && Date.now() - last > 2000 && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) location.reload();
+    } catch (e) {}
+  };
+  setInterval(check, 5000); // fallback if the live connection drops
+
+  // live: Supabase Realtime tells us the moment another device saves
+  var lib = document.createElement("script");
+  lib.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
+  lib.onload = function () {
+    var sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+    var sent, timer;
+    function authorize() { if (sent !== token) sb.realtime.setAuth(sent = token); }
+    authorize(); setInterval(authorize, 5000);
+    sb.channel("kv").on("postgres_changes", { event: "*", schema: "public", table: "kv" }, function () {
+      clearTimeout(timer); timer = setTimeout(check, 300);
+    }).subscribe();
+  };
+  document.head.appendChild(lib);
+})();
