@@ -1,6 +1,6 @@
-var C = "karawia-v29";
+var C = "karawia-v32";
 var SHELL = ["./", "index.html", "config.js", "cloud.js", "export.js", "status.js",
-  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js", "manifest.webmanifest", "icon-w-192.png", "icon-w-512.png",
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js", "manifest.webmanifest", "icon-r-192.png", "icon-r-512.png", "icon-t-192.png", "icon-t-512.png",
 
   "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
   "https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap"];
