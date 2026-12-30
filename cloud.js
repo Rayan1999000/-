@@ -69,7 +69,9 @@
       return false;
     }
   }
+  var writes = 0;
   function write(k, v) {
+    writes++;
     if (v === null) delete mem[k]; else mem[k] = v;
     if (!ready) return;
     pending[k] = v;
@@ -125,17 +127,34 @@
 
   ["pointerdown", "keydown"].forEach(function (n) { addEventListener(n, function () { last = Date.now(); }, true); });
   addEventListener("beforeunload", function (e) { if (Object.keys(pending).length) e.preventDefault(); });
+  function get(path) {
+    return fetch(SB_URL + "/rest/v1/kv?" + path, { headers: { apikey: SB_KEY, Authorization: "Bearer " + token } })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); });
+  }
   var check = async function () {
     if (!flush()) return;
     try {
       fresh();
-      var r = await fetch(SB_URL + "/rest/v1/kv?select=k,updated_at&limit=1000", { headers: { apikey: SB_KEY, Authorization: "Bearer " + token } });
-      if (!r.ok) return;
-      var changed = (await r.json()).some(function (x) { return stamps[x.k] !== x.updated_at; });
-      var a = document.activeElement;
-      if (changed && !Object.keys(pending).length && Date.now() - last > 2000 && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) location.reload();
+      var at = writes;
+      var diff = (await get("select=k,updated_at&limit=1000")).filter(function (x) { return stamps[x.k] !== x.updated_at; });
+      if (!diff.length) return;
+      var names = diff.map(function (x) { return '"' + x.k.replace(/["\\]/g, "\\$&") + '"'; }).join(",");
+      var rows = await get("select=k,v,updated_at&k=in.(" + encodeURIComponent(names) + ")");
+      if (at !== writes) return; // we saved meanwhile: this answer is out of date
+      var el = document.activeElement;
+      if (el && /INPUT|TEXTAREA|SELECT/.test(el.tagName)) return; // typing: apply on the next check
+      var changed = [];
+      rows.forEach(function (x) {
+        var mine = Object.prototype.hasOwnProperty.call(mem, x.k) ? mem[x.k] : null;
+        stamps[x.k] = x.updated_at;
+        if (x.v === mine) return;
+        if (x.v === null) delete mem[x.k]; else mem[x.k] = x.v;
+        changed.push(x.k);
+      });
+      if (changed.length) (window.kvHooks || []).forEach(function (f) { try { f(changed); } catch (e) { console.error(e); } });
     } catch (e) {}
   };
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
   setInterval(check, 5000); // fallback if the live connection drops
 
   // live: Supabase Realtime tells us the moment another device saves

@@ -1722,6 +1722,26 @@ $("po").onclick=function(e){if(e.target===$("po")||e.target.closest("#pox")){$("
     if(cg)stopAfterChange(m);else save();
     chips()})};
 setInterval(chips,1000);setTimeout(chips,0);
+/* live update from other devices: re-read the data, redraw only what is on screen */
+(window.kvHooks=window.kvHooks||[]).push(function(){
+  function read(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+  function open(id){var e=document.getElementById(id);return e&&!e.classList.contains("hide")}
+  var n=read(NK,null);if(n&&n.length>=3)names=n.map(function(x,i){return String(x||"ماكينة "+(i+1))});
+  DEL=read("film_mach_del",[]);ORD=read(OK,[]);MO=read(MOK,{});
+  var a=read(KEY,[]);while(M.length<names.length*2)M.push(null);
+  for(var i=0;i<M.length;i++){M[i]=norm(a[i]||null);if(M[i])M[i].mi=i>>1}
+  function safe(f){try{f()}catch(e){console.error(e)}}
+  CFG=read("film_cfg",{});safe(applyCfg);WS=+localStorage.getItem("film_warn_sec")||60;
+  if(matM!==""){var sd=read("film_silos_"+matM,null);SILO=sd&&sd.list?sd:{n:4,list:[]}}
+  safe(buildCards);safe(drawHome);
+  var y=window.scrollY;
+  if(page==="set")safe(openSettings);else safe(function(){if(page==="mach")drawMach();else if(page!=="home")go(page)});
+  window.scrollTo(0,y);
+  safe(chips);safe(tick);
+  if(open("om"))safe(drawOrd);if(open("nt"))safe(drawNotes);if(open("pl"))safe(drawProd);if(open("sc"))safe(drawScrap);
+  if(open("md")&&document.getElementById("mdsort"))safe(drawMd);
+  [["silos",drawSilos],["now",drawNow],["bysilo",drawBySilo]].forEach(function(p){var e=document.getElementById(p[0]);if(e&&e.getClientRects().length)safe(p[1])});
+});
 })();
 </script>
 <script>
@@ -2670,6 +2690,7 @@ function paint(el,name){
     el.style.setProperty("--L","url("+c.toDataURL()+")")}
   draw();if(document.fonts)document.fonts.load("800 76px Cairo",ch).then(draw,function(){});
 }
+(window.kvHooks=window.kvHooks||[]).push(function(){try{apply()}catch(e){}});
 function apply(){
   var acc=$("kpacc");paint(acc.querySelector("i"),who());acc.title=who();acc.setAttribute("aria-label","حساب "+who());
   document.body.classList.toggle("kpguest",role==="guest");document.body.classList.toggle("noset",!can("set"));document.body.classList.toggle("noord",!can("ord"));
@@ -3524,6 +3545,7 @@ html body div#om div.osheet div.ohead button#onew_btn i{color:#fff!important}
 if(!window.KP)return;
 var $=function(i){return document.getElementById(i)},K="film_down_v1",R=["قطع في الفيلم","تغيير رول","الخامة خلصت","عطل كهربا","صيانة","سبب تاني"],L=[],ask=[],f="day";
 try{L=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+(window.kvHooks=window.kvHooks||[]).push(function(){try{L=JSON.parse(localStorage.getItem(K))||[]}catch(e){L=[]}draw()});
 function save(){try{localStorage.setItem(K,JSON.stringify(L.slice(-500)))}catch(e){}}
 function who(x){return KP.nm(x.w>>1)+" · وايندر "+((x.w&1)+1)}
 function dur(ms){var m=Math.floor(ms/60000);return m<1?"أقل من دقيقة":m<60?m+" دقيقة":Math.floor(m/60)+" س "+(m%60)+" د"}
@@ -4075,6 +4097,7 @@ function build(){
   return {sum:sum,tables:tables,days:[6,5,4,3,2,1,0].map(function(i){return day[i]})};
 }
 var TITLE={day:"تقرير يومي",week:"تقرير أسبوعي",month:"تقرير شهري"},box=document.getElementById("rp");
+(window.kvHooks=window.kvHooks||[]).push(function(){var r=document.getElementById("rp");if(r&&!r.classList.contains("hide"))draw()});
 function draw(){
   var D=DATA=build(),max=Math.max.apply(null,D.days.map(function(d){return d.v}))||1;
   box.innerHTML='<div class="rpc"><header><h2>'+TITLE[mode]+' · <bdi dir="ltr">'+ref+'</bdi></h2><button type="button" data-a="x" aria-label="إغلاق">✕</button></header>'+
