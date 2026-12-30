@@ -52,15 +52,62 @@
     });
   }
 
+  var base = {}, dirtyAt = {}; // base: last value both sides agreed on
+  // keep my change only for the items I really changed; take the other device's for the rest
+  function merge(old, mine, theirs) {
+    try {
+      var o = JSON.parse(old), m = JSON.parse(mine), t = JSON.parse(theirs);
+      if (!o || !m || !t || typeof m !== "object" || typeof t !== "object") return mine;
+      var same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
+      var byId = Array.isArray(m) && m.concat(t).every(function (x) { return x && x.id !== undefined; });
+      var index = function (v) { var r = {}; Object.keys(v || {}).forEach(function (k) { r[byId ? v[k].id : k] = v[k]; }); return r; };
+      var O = index(o), M = index(m), T = index(t), out = Array.isArray(m) ? [] : {};
+      var ids = Object.keys(T); Object.keys(M).forEach(function (k) { if (!(k in T)) ids.push(k); });
+      ids.forEach(function (k) {
+        var v = same(M[k], O[k]) ? T[k] : M[k];
+        if (v === undefined) return;
+        if (byId) out.push(v); else out[k] = v;
+      });
+      return JSON.stringify(out);
+    } catch (e) { return mine; }
+  }
+  function inList(keys) { return "k=in.(" + encodeURIComponent(keys.map(function (k) { return '"' + k.replace(/["\\]/g, "\\$&") + '"'; }).join(",")) + ")"; }
+  function redraw(changed) {
+    setTimeout(function () { (window.kvHooks || []).forEach(function (f) { try { f(changed); } catch (e) { console.error(e); } }); }, 0);
+  }
+  // before saving: did another device change the same data since we last saw it?
+  function reconcile() {
+    var rows = http("GET", "/rest/v1/kv?select=k,v,updated_at&" + inList(Object.keys(pending)));
+    var changed = [], userAction = Date.now() - last < 3000;
+    rows.forEach(function (x) {
+      if (stamps[x.k] === x.updated_at) return;
+      stamps[x.k] = x.updated_at;
+      if (x.v === pending[x.k]) return;
+      if (userAction && x.v !== null && pending[x.k] !== null) {
+        pending[x.k] = mem[x.k] = merge(base[x.k], pending[x.k], x.v);
+      } else if (!userAction) { // automatic save (running timers): the other device wins
+        delete pending[x.k];
+        if (x.v === null) delete mem[x.k]; else mem[x.k] = x.v;
+      }
+      base[x.k] = x.v;
+      changed.push(x.k);
+    });
+    if (changed.length) redraw(changed);
+  }
+
   function flush() {
     queued = false;
     var keys = Object.keys(pending);
     if (!keys.length) return true;
     try {
       fresh();
+      reconcile();
+      keys = Object.keys(pending);
+      if (!keys.length) return true;
       var rows = keys.map(function (k) { return { owner: uid, k: k, v: pending[k] }; });
       http("POST", "/rest/v1/kv?on_conflict=owner,k&select=k,updated_at", rows, { Prefer: "resolution=merge-duplicates,return=representation" })
         .forEach(function (x) { stamps[x.k] = x.updated_at; });
+      keys.forEach(function (k) { base[k] = pending[k]; });
       pending = {};
       var box = document.getElementById("kcloud"); if (box) box.remove();
       return true;
@@ -71,7 +118,7 @@
   }
   var writes = 0;
   function write(k, v) {
-    writes++;
+    dirtyAt[k] = ++writes;
     if (v === null) delete mem[k]; else mem[k] = v;
     if (!ready) return;
     pending[k] = v;
@@ -111,7 +158,7 @@
   if (!rGet("sb_rt") && !auto()) return login();
   try {
     fresh();
-    http("GET", "/rest/v1/kv?select=k,v,updated_at&limit=1000").forEach(function (x) { stamps[x.k] = x.updated_at; if (x.v !== null) mem[x.k] = x.v; });
+    http("GET", "/rest/v1/kv?select=k,v,updated_at&limit=1000").forEach(function (x) { stamps[x.k] = x.updated_at; if (x.v !== null) mem[x.k] = base[x.k] = x.v; });
   } catch (e) {
     if (!auto() && (e.status === 400 || e.status === 401)) return login("سجّل الدخول من جديد");
     var c = e.status || 0;
@@ -138,24 +185,24 @@
       var at = writes;
       var diff = (await get("select=k,updated_at&limit=1000")).filter(function (x) { return stamps[x.k] !== x.updated_at; });
       if (!diff.length) return;
-      var names = diff.map(function (x) { return '"' + x.k.replace(/["\\]/g, "\\$&") + '"'; }).join(",");
-      var rows = await get("select=k,v,updated_at&k=in.(" + encodeURIComponent(names) + ")");
-      if (at !== writes) return; // we saved meanwhile: this answer is out of date
+      var rows = await get("select=k,v,updated_at&" + inList(diff.map(function (x) { return x.k; })));
       var el = document.activeElement;
-      if (el && /INPUT|TEXTAREA|SELECT/.test(el.tagName)) return; // typing: apply on the next check
+      if (el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && /^(text|number|password|email|search|tel)$/.test(el.type)))) return; // typing: apply on the next check
       var changed = [];
       rows.forEach(function (x) {
+        if (dirtyAt[x.k] > at) return; // we saved this one meanwhile
         var mine = Object.prototype.hasOwnProperty.call(mem, x.k) ? mem[x.k] : null;
         stamps[x.k] = x.updated_at;
+        base[x.k] = x.v;
         if (x.v === mine) return;
         if (x.v === null) delete mem[x.k]; else mem[x.k] = x.v;
         changed.push(x.k);
       });
-      if (changed.length) (window.kvHooks || []).forEach(function (f) { try { f(changed); } catch (e) { console.error(e); } });
+      if (changed.length) redraw(changed);
     } catch (e) {}
   };
   document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
-  setInterval(check, 5000); // fallback if the live connection drops
+  setInterval(check, 2000); // fallback if the live connection drops
 
   // live: Supabase Realtime tells us the moment another device saves
   var lib = document.createElement("script");
