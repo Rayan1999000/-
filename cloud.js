@@ -59,8 +59,9 @@
       var o = JSON.parse(old), m = JSON.parse(mine), t = JSON.parse(theirs);
       if (!o || !m || !t || typeof m !== "object" || typeof t !== "object") return mine;
       var same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
-      var byId = Array.isArray(m) && m.concat(t).every(function (x) { return x && x.id !== undefined; });
-      var index = function (v) { var r = {}; Object.keys(v || {}).forEach(function (k) { r[byId ? v[k].id : k] = v[k]; }); return r; };
+      var byId = Array.isArray(m) && m.concat(t).every(function (x) { return x && (x.id !== undefined || x.t !== undefined); });
+      var key = function (x) { return x.id !== undefined ? x.id : x.t; };
+      var index = function (v) { var r = {}; Object.keys(v || {}).forEach(function (k) { r[byId ? key(v[k]) : k] = v[k]; }); return r; };
       var O = index(o), M = index(m), T = index(t), out = Array.isArray(m) ? [] : {};
       var ids = Object.keys(T); Object.keys(M).forEach(function (k) { if (!(k in T)) ids.push(k); });
       ids.forEach(function (k) {

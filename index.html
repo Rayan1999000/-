@@ -1394,7 +1394,9 @@ $("fmopen").onclick=openFate;
 var NTK="film_notes",PK="film_prod_hist";
 function jget(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function addNote(msg,type){var on=CFG["nt_"+ntCat(msg)]!==false,h=jget(NTK,[]);h.unshift({m:msg,c:type||"",t:Date.now()});jset(NTK,h.slice(0,200));if(on){jset("film_unread",(+jget("film_unread",0))+1);badge()}return on}
+var actAt=0;addEventListener("pointerdown",function(){actAt=Date.now()},true);
+function noteBy(msg){var r="";try{r=sessionStorage.getItem("kprole")||""}catch(e){}if(Date.now()-actAt>3000||msg.indexOf("جهز الكور")>=0)return "تلقائي";return r==="guest"?"زائر":r||"تلقائي"}
+function addNote(msg,type){var on=CFG["nt_"+ntCat(msg)]!==false,h=jget(NTK,[]);h.unshift({m:msg,c:type||"",t:Date.now(),u:noteBy(msg)});jset(NTK,h.slice(0,200));if(on){jset("film_unread",(+jget("film_unread",0))+1);badge()}return on}
 function badge(){var u=+jget("film_unread",0),b=$("ntc");b.textContent=u>99?"99+":u;b.classList.toggle("hide",!u)}
 function tagLogs(){M.forEach(function(S){if(!S||!S.oid)return;(S.log||[]).concat(S.slog||[]).forEach(function(e){if(!e.oid){e.oid=S.oid;e.u=S.mi*2+(M[S.mi*2+1]===S?1:0)}})})}
 function arcProd(S){if(!S||!S.log||!S.log.length)return;S.log.forEach(function(e){if(e.u==null)e.u=S.mi*2});jset(PK,jget(PK,[]).concat(S.log))}
@@ -1404,8 +1406,8 @@ function ntOn(c){return CFG["nt_"+c]!==false}
 function drawNotes(){
   var u=+jget("film_unread",0);
   ntData=jget(NTK,[]).filter(function(n){return n&&n.m}).map(function(n,i){
-    var w=n.m.match(/^(.*) - ويندر ([12]): (.*)$/),d={t:n.t,c:n.c,cat:ntCat(n.m),mc:w?w[1]:"",win:w?w[2]:"",text:w?w[3]:n.m,nw:i<u};
-    d.q=plNorm(n.m+" "+plDay(n.t));return d}).filter(function(d){return ntOn(d.cat)});
+    var w=n.m.match(/^(.*) - ويندر ([12]): (.*)$/),d={t:n.t,c:n.c,by:n.u||"",cat:ntCat(n.m),mc:w?w[1]:"",win:w?w[2]:"",text:w?w[3]:n.m,nw:i<u};
+    d.q=plNorm(n.m+" "+(n.u||"")+" "+plDay(n.t));return d}).filter(function(d){return ntOn(d.cat)});
   jset("film_unread",0);badge();
   if(ntS!=="all"&&!ntOn(ntS))ntS="all";
   ntShow();
@@ -1425,7 +1427,7 @@ function ntShow(){
   $("ntb").innerHTML=L.map(function(d){
     var g=plDay(d.t),h=g!==last?'<h4>'+g+'</h4>':'';last=g;
     var ic=NTC.filter(function(c){return c[0]===d.cat})[0][2];
-    return h+'<div class="ntr '+esc(d.c)+(d.nw?' nw':'')+'"><i class="fas fa-'+ic+'"></i><div><b>'+esc(d.text)+'</b><small>'+(d.mc?esc(d.mc)+' · ويندر '+d.win:'')+'</small></div><time>'+tmf(d.t)+'</time></div>'}).join("")||'<div class="empty">'+(ntData.length?"مفيش نتيجة، جرّب كلمة أو قسم تاني":"مفيش إشعارات")+'</div>';
+    return h+'<div class="ntr '+esc(d.c)+(d.nw?' nw':'')+'"><i class="fas fa-'+ic+'"></i><div><b>'+esc(d.text)+'</b><small>'+(d.mc?esc(d.mc)+' · ويندر '+d.win:'')+(d.by?(d.mc?' · ':'')+'<i class="fas fa-user"></i> '+esc(d.by):'')+'</small></div><time>'+tmf(d.t)+'</time></div>'}).join("")||'<div class="empty">'+(ntData.length?"مفيش نتيجة، جرّب كلمة أو قسم تاني":"مفيش إشعارات")+'</div>';
 }
 $("ntq").oninput=ntShow;
 $("ntbar").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
@@ -1731,13 +1733,14 @@ setInterval(chips,1000);setTimeout(chips,0);
   var a=read(KEY,[]);while(M.length<names.length*2)M.push(null);
   for(var i=0;i<M.length;i++){M[i]=norm(a[i]||null);if(M[i])M[i].mi=i>>1}
   function safe(f){try{f()}catch(e){console.error(e)}}
+  NS=null;
   CFG=read("film_cfg",{});safe(applyCfg);WS=+localStorage.getItem("film_warn_sec")||60;
   if(matM!==""){var sd=read("film_silos_"+matM,null);SILO=sd&&sd.list?sd:{n:4,list:[]}}
   safe(buildCards);safe(drawHome);
   var y=window.scrollY;
   if(page==="set")safe(openSettings);else safe(function(){if(page==="mach")drawMach();else if(page!=="home")go(page)});
   window.scrollTo(0,y);
-  safe(chips);safe(tick);
+  NS=snap();safe(chips);safe(tick);
   if(open("om"))safe(drawOrd);if(open("nt"))safe(drawNotes);if(open("pl"))safe(drawProd);if(open("sc"))safe(drawScrap);
   if(open("md")&&document.getElementById("mdsort"))safe(drawMd);
   [["silos",drawSilos],["now",drawNow],["bysilo",drawBySilo]].forEach(function(p){var e=document.getElementById(p[0]);if(e&&e.getClientRects().length)safe(p[1])});
@@ -4756,5 +4759,13 @@ html body #rp .kp4 b{color:#fff}
 <script src="export.js"></script>
 <script src="tour.js"></script>
 <script src="status.js"></script>
+<style id="lsm-fix">
+html body #lsm#lsm#lsm{left:8px;right:auto;width:min(250px,calc(100vw - 16px));padding:6px;border:1px solid #e2e8f0;border-radius:18px;background:#fff;box-shadow:0 14px 36px rgba(15,23,42,.2);gap:0}
+html body #lsm#lsm#lsm button{box-sizing:border-box;width:100%;height:auto;min-height:52px;margin:0;padding:6px 8px;gap:12px;justify-content:flex-start;align-items:center;text-align:right;direction:rtl;border:0;border-radius:12px;background:transparent;font-size:.9rem;font-weight:700;color:#0f172a}
+html body #lsm#lsm#lsm button+button{border-top:1px solid #f1f5f9}
+html body #lsm#lsm#lsm button:active{background:#f1f5f9}
+html body #lsm#lsm#lsm button i{display:grid;place-items:center;flex:none;width:36px;height:36px;margin:0;border-radius:10px;background:#e6f4f2;color:#0f766e;font-size:1rem}
+html body #lsm#lsm#lsm button span{margin:0;flex:1}
+</style>
 </body>
 </html>
