@@ -4,6 +4,9 @@
   var rGet = P.getItem.bind(real), rSet = P.setItem.bind(real), rDel = P.removeItem.bind(real);
   var mem = {}, pending = {}, stamps = {}, ready = false, queued = false, token, uid, expires = 0, last = 0;
 
+  window.SB_URL = window.SB_URL || "https://jxelclpotqbalzbwibut.supabase.co";
+  window.SB_KEY = window.SB_KEY || "sb_publishable_wwVMcQ2OvEM4xgWnnCe9_w_minDF-L-";
+
   function http(method, path, body, headers) {
     var x = new XMLHttpRequest();
     x.open(method, SB_URL + path, false); // synchronous: the app reads its data synchronously
@@ -33,8 +36,8 @@
 
   function screen(html) {
     function show() {
-      var d = document.getElementById("sbx") || document.body.appendChild(document.createElement("div"));
-      d.id = "sbx"; d.dir = "rtl";
+      var d = document.getElementById("kcloud") || document.body.appendChild(document.createElement("div"));
+      d.id = "kcloud"; d.dir = "rtl";
       d.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#0f766e;color:#fff;display:grid;place-content:center;gap:10px;text-align:center;padding:24px;font:16px Cairo,sans-serif";
       d.innerHTML = html;
     }
@@ -59,7 +62,7 @@
       http("POST", "/rest/v1/kv?on_conflict=owner,k&select=k,updated_at", rows, { Prefer: "resolution=merge-duplicates,return=representation" })
         .forEach(function (x) { stamps[x.k] = x.updated_at; });
       pending = {};
-      var box = document.getElementById("sbx"); if (box) box.remove();
+      var box = document.getElementById("kcloud"); if (box) box.remove();
       return true;
     } catch (e) {
       screen("<b>الحفظ فشل، راجع النت</b><span>ما تقفلش التطبيق، هنحاول تاني</span>");

@@ -2626,13 +2626,13 @@ Storage.prototype.setItem=function(k,v){if(this===localStorage&&viewOnly())retur
 Storage.prototype.removeItem=function(k){if(this===localStorage&&viewOnly())return;rawDel.call(this,k)};
 ["put","add","delete","clear"].forEach(function(n){var f=IDBObjectStore.prototype[n];IDBObjectStore.prototype[n]=function(){if(viewOnly())throw new Error("view only");return f.apply(this,arguments)}});
 
-var OK="#picsrc,#fsh,#ntdr,#ntbar button,#nt .ntabs button,#rpopen,#rp button,#rp input,#kpask,#menu,#homebtn,#back,#lsbtn,#ntbtn,#plbtn,#scbtn,.sidebar-link,.sidebar-overlay,.mdh button,#pwm,#kpsearch,#kpsp,#kpnav,#kpacc,#kpmenu,#pg_usr,#usr,#auth,#kb,#kp,#setbtn,#cptabs,#setf .cpsec:first-of-type .cpgrp>h4,#cpms summary";
+var OK="#helpbtn,#help,#tour,#picsrc,#fsh,#ntdr,#ntbar button,#nt .ntabs button,#rpopen,#rp button,#rp input,#kpask,#menu,#homebtn,#back,#lsbtn,#ntbtn,#plbtn,#scbtn,.sidebar-link,.sidebar-overlay,.mdh button,#pwm,#kpsearch,#kpsp,#kpnav,#kpacc,#kpmenu,#pg_usr,#usr,#auth,#kb,#kp,#setbtn,#cptabs,#setf .cpsec:first-of-type .cpgrp>h4,#cpms summary";
 var CLOSE='[aria-label="إغلاق"],.mx,.pkx,[data-a="close"],[data-a="x"],#cancel,#plback,#asko_x,#sno,#igv,.mtabs button';
 function allowed(e){
   if(role==="admin")return true;var t=e.target;if(!t||!t.closest)return true;
   if((t.closest(".tl-act")&&can("fix"))||(t.closest("#dted")&&(can("fix")||can("run"))))return true;
   /* الزائر: مسموح بس بتسجيل الدخول، والكروت للمشاهدة من بره */
-  if(role==="guest")return !!(t.closest("#kpacc,#kpmenu,#auth,#kb,#kp,#back,#homebtn,.xchip")||t.closest(CLOSE));
+  if(role==="guest")return !!(t.closest("#helpbtn,#help,#tour,#kpacc,#kpmenu,#auth,#kb,#kp,#back,#homebtn,.xchip")||t.closest(CLOSE));
   if(t.closest(OK)||t.closest(CLOSE)||t.closest(".tl-scroll"))return true;
   if(/^(md|om|pick|sc|po|ig|sr)$/.test(t.id))return true;
   var need="run",md=t.closest("#md");
@@ -4731,5 +4731,6 @@ html body #rp .kp4 b{color:#fff}
 @media print{#rp .rpc{display:block}}
 </style>
 <script src="export.js"></script>
+<script src="tour.js"></script>
 </body>
 </html>
