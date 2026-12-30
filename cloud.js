@@ -112,7 +112,9 @@
     http("GET", "/rest/v1/kv?select=k,v,updated_at&limit=1000").forEach(function (x) { stamps[x.k] = x.updated_at; if (x.v !== null) mem[x.k] = x.v; });
   } catch (e) {
     if (!auto() && (e.status === 400 || e.status === 401)) return login("سجّل الدخول من جديد");
-    return screen('<b>مفيش اتصال، راجع النت</b><button onclick="location.reload()">حاول تاني</button>');
+    var c = e.status || 0;
+    var why = c === 400 ? "الإيميل أو كلمة السر في ملف الإعدادات مرفوضين" : c === 401 || c === 403 ? "مفتاح الاتصال مرفوض" : c === 404 ? "جدول البيانات مش موجود" : c >= 500 ? "الخدمة متوقفة حالياً" : "مفيش اتصال، راجع النت";
+    return screen('<b>' + why + '</b><small>رمز الخطأ: ' + c + '</small><button onclick="location.reload()" style="border:0;border-radius:10px;padding:10px;background:#fff;color:#0f766e;font:700 15px Cairo,sans-serif">حاول تاني</button>');
   }
   ready = true;
 
