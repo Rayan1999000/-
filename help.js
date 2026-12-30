@@ -27,22 +27,43 @@
     ["أعيد الجولة التعريفية إزاي؟","من الدليل ده دوس «ابدأ الجولة التعريفية»."]
   ];
   var css = document.createElement("style");
-  css.textContent = "#help{position:fixed;inset:0;margin:auto!important;height:fit-content;border:0;padding:0;width:min(560px,100% - 20px);max-height:86dvh;border-radius:16px;direction:rtl;text-align:right;font-family:Cairo,sans-serif;background:#fff;color:#0f172a}#help::backdrop{background:rgba(15,23,42,.5)}#help .hh{position:sticky;top:0;background:inherit;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #8884}#help h2{margin:0;font-size:1.05rem}#help h3{margin:16px 14px 4px;font-size:.95rem}#help button{border:0;background:none;color:inherit;font-size:1.2rem;padding:6px 10px}#help details{margin:0 14px;border-bottom:1px solid #8883}#help summary{padding:11px 0;font-weight:700;font-size:.88rem;cursor:pointer}#help summary i{width:24px;color:var(--ac,#0d9488)}#help p{margin:0 0 12px;font-size:.84rem;line-height:1.9}";
+  var H = "html body #help";
+  css.textContent = H + "{position:fixed;inset:0;margin:auto!important;width:min(520px,calc(100vw - 24px));max-width:none;height:min(680px,calc(100dvh - 48px));max-height:none;padding:0;border:0;border-radius:22px;overflow:hidden;direction:rtl;text-align:right;background:#f4f7fa;color:#0f172a;font-family:Cairo,sans-serif;box-shadow:0 24px 60px rgba(15,23,42,.35)}" +
+    H + "[open]{display:flex;flex-direction:column}#help::backdrop{background:rgba(15,23,42,.55)}" +
+    H + " .hh{padding:14px;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff}" + H + " .ht{display:flex;justify-content:space-between;align-items:center}" + H + " h2{margin:0;font-size:1.1rem;color:#fff}" +
+    H + " .x{width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff}" +
+    H + " input{box-sizing:border-box;width:100%;height:40px;margin:10px 0 0;padding:0 14px;border:0;border-radius:12px;background:#fff;color:#0f172a;font:600 .85rem Cairo,sans-serif}" +
+    H + " .tabs{display:flex;gap:8px;padding:10px 12px 0}" + H + " .tabs button{flex:1;padding:8px;border:1px solid #dbe5ee;border-radius:12px;background:#fff;color:#475569;font:700 .85rem Cairo,sans-serif}" + H + " .tabs button.on{background:#0f766e;border-color:#0f766e;color:#fff}" +
+    H + " .body{flex:1;overflow-y:auto;padding:10px 12px}" + H + " details{margin:0 0 8px;background:#fff;border:1px solid #e2e8f0;border-radius:14px}" + H + " details[hidden]{display:none}" +
+    H + " summary{display:flex;align-items:center;gap:10px;padding:10px 12px;font-weight:700;font-size:.87rem;cursor:pointer;list-style:none}" + H + " summary::after{content:'+';margin-inline-start:auto;color:#0f766e;font-size:1.2rem}" + H + " details[open] summary::after{content:'−'}" +
+    H + " summary i{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:#e6f4f2;color:#0f766e}" + H + " p{margin:0;padding:0 14px 12px;font-size:.83rem;line-height:1.9;color:#334155}" +
+    H + " #tourgo{margin:0 12px 12px;padding:12px;border:0;border-radius:12px;background:#0f766e;color:#fff;font:700 .9rem Cairo,sans-serif}";
   document.head.appendChild(css);
-  function item(t, body, icon) {
-    return "<details><summary>" + (icon ? '<i class="fas fa-' + icon + '"></i> ' : "") + t + "</summary><p>" + body + "</p></details>";
+  function item(tab, t, body, icon) {
+    return '<details data-tab="' + tab + '"><summary><i class="fas fa-' + icon + '"></i><span>' + t + "</span></summary><p>" + body + "</p></details>";
   }
   var d = document.createElement("dialog");
   d.id = "help";
-  d.setAttribute("aria-label", "المساعدة");
-  d.innerHTML = '<div class="hh"><h2>دليل الاستخدام</h2><button type="button" aria-label="إغلاق">✕</button></div><button type="button" id="tourgo" style="display:block;width:calc(100% - 28px);margin:12px 14px 0;border-radius:12px;background:#0f766e;color:#fff;font:700 .9rem Cairo,sans-serif;padding:12px">ابدأ الجولة التعريفية</button><h3>شرح الأقسام</h3>' +
-    S.map(function (x) { return item(x[1], x[2], x[0]); }).join("") + "<h3>الأسئلة الشائعة</h3>" +
-    Q.map(function (x) { return item(x[0], x[1]); }).join("");
+  d.setAttribute("aria-label", "دليل الاستخدام");
+  d.innerHTML = '<div class="hh"><div class="ht"><h2>دليل الاستخدام</h2><button type="button" class="x" aria-label="إغلاق">✕</button></div><input type="search" placeholder="ابحث في الدليل"></div>' +
+    '<div class="tabs"><button type="button" data-t="s">الأقسام</button><button type="button" data-t="q">الأسئلة الشائعة</button></div><div class="body">' +
+    S.map(function (x) { return item("s", x[1], x[2], x[0]); }).join("") + Q.map(function (x) { return item("q", x[0], x[1], "question"); }).join("") +
+    '<p class="none" hidden>مفيش نتيجة</p></div><button type="button" id="tourgo">ابدأ جولة في التطبيق</button>';
   document.body.appendChild(d);
+  var tab = "s", find = d.querySelector("input");
+  function filter() {
+    var q = find.value.trim(), n = 0;
+    d.querySelectorAll("details").forEach(function (e) {
+      var ok = q ? e.textContent.indexOf(q) >= 0 : e.dataset.tab === tab;
+      e.hidden = !ok; if (ok) n++;
+    });
+    d.querySelector(".none").hidden = !!n;
+    d.querySelectorAll(".tabs button").forEach(function (b) { b.classList.toggle("on", !q && b.dataset.t === tab); });
+  }
+  find.oninput = filter;
+  d.querySelectorAll(".tabs button").forEach(function (b) { b.onclick = function () { tab = b.dataset.t; find.value = ""; filter(); }; });
   d.querySelector("#tourgo").onclick = function () { d.close(); window.startTour(); };
-  d.querySelector("button").onclick = function () { d.close(); };
+  d.querySelector(".x").onclick = function () { d.close(); };
   d.onclick = function (e) { if (e.target === d) d.close(); };
-  document.getElementById("helpbtn").onclick = function () {
-    d.showModal();
-  };
+  document.getElementById("helpbtn").onclick = function () { find.value = ""; filter(); d.showModal(); };
 })();

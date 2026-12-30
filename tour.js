@@ -1,8 +1,16 @@
 (function () {
+  function settings() {
+    $("kpacc").click();
+    var b = [].filter.call(document.querySelectorAll("#kpmenu button"), function (x) { return x.textContent.indexOf("الإعدادات") >= 0; })[0];
+    if (b) b.click();
+  }
   // [button that opens the page, element to highlight, title, text]
   var STEPS = [
     [null, ".main-header", "أهلاً بك", "دي جولة سريعة على التطبيق. دوس «التالي» أو «تخطي»."],
     [null, "#cards > *", "الماكينات", "كل كارت ماكينة فيه الويندرين وحالتهم. دوسة على الويندر تفتح شاشة التشغيل."],
+    [null, "#cards .ochip", "أمر التشغيل للماكينة", "من هنا تختار أمر التشغيل للماكينة قبل ما تبدأ."],
+    [null, "#cards .xchip", "الخامات", "خامة كل إكسترودر، ومحتوى السايلوهات واختيار عددها."],
+    [null, "#cards > * > *:nth-child(2) > *", "الوايندر وشاشة التشغيل", "بعد ما تبدأ، شاشة التشغيل فيها الوقت المتبقي ورقم الرول، وتسجيل السليم والاسكراب، وقص رول وإيقاف وتعديل البيانات ونسخ التقرير."],
     [null, "#kpsearch", "البحث", "من هنا تدور على أي حاجة في التطبيق."],
     [null, "#kpacc", "الحساب", "بيانات حسابك، والمستخدمين وصلاحياتهم، ولوحة التحكم."],
     ["ntbtn", "#nt .mdc", "الإشعارات", "تنبيهات التشغيل، وفوقها فلتر الفترة والقسم."],
@@ -13,12 +21,15 @@
     ["calcbtn", "#cm .csheet", "الحاسبة", "مجموع الطول وإجمالي الوزن."],
     ["dtopen", "#dt .mdc", "التوقفات", "سجل توقفات الماكينات."],
     ["rpopen", "#rp .rpc", "التقارير", "يومي وأسبوعي وشهري، وتنزيل Excel وPDF."],
+    ["kpacc", "#kpmenu", "قائمة الحساب", "الإعدادات وتغيير كلمة المرور وتسجيل الخروج."],
+    [settings, "#pg_set", "لوحة التحكم", "عام للشكل والتنبيهات، الماكينات للأسماء والإكسترودرات، والبيانات للنسخ الاحتياطي."],
+    [null, "#netst", "حالة الاتصال", "أخضر يعني متصل، وأحمر يعني مفيش اتصال."],
     [null, "#helpbtn", "المساعدة", "من هنا تفتح الدليل أو تعيد الجولة في أي وقت."]
   ];
   var i = 0, box, ring, card, busy = false;
   function $(id) { return document.getElementById(id); }
   function reset() {
-    ["nt", "om", "pl", "sc", "lsm", "cm", "pm", "dt", "rp"].forEach(function (id) { if ($(id)) $(id).classList.add("hide"); });
+    ["nt", "om", "pl", "sc", "lsm", "cm", "pm", "dt", "rp", "kpmenu"].forEach(function (id) { if ($(id)) $(id).classList.add("hide"); });
     var set = $("pg_set"), home = $("homebtn");
     if (set && !set.classList.contains("hide") && home) home.click();
     window.scrollTo(0, 0);
@@ -32,8 +43,9 @@
     if (i >= STEPS.length) return end();
     var s = STEPS[i];
     reset();
-    var b = s[0] && $(s[0]);
-    if (s[0]) {
+    var b = typeof s[0] === "string" && $(s[0]);
+    if (typeof s[0] === "function") s[0]();
+    else if (s[0]) {
       if (!b || getComputedStyle(b).display === "none") { i += dir; return show(dir); }
       b.click();
     }
