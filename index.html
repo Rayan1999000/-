@@ -827,7 +827,7 @@ function drawGal(){
 
 /* machine screen */
 function openM(i){var os=M[i];if((!os||os.done||os.paused)&&!mOrd(i>>1)&&$("onew_btn")){$("ordbtn").click();$("om_m").value=i>>1;$("onew_btn").click();return}
-  cur=i;editing=false;delete GS[i];delete GS[i^1];go("mach");cur=i;$("pick").classList.add("hide");$("sr").classList.add("hide");
+  cur=i;editing=false;go("mach");cur=i;$("pick").classList.add("hide");$("sr").classList.add("hide");
   setMo();
   $("start").textContent="تشغيل";$("cancel").textContent="خروج";$("setup_t").textContent="بيانات وايندر "+((cur&1)+1)+" - "+nm(cur>>1);$("err").textContent="";
   var S=M[i];
@@ -1139,32 +1139,17 @@ $("sreset").onclick=function(){
 $("sminus").onclick=function(){if(SILO.n>1){SILO.n--;saveSilos();drawSilos()}};
 $("splus").onclick=function(){if(SILO.n<30){SILO.n++;saveSilos();drawSilos()}};
 
-/* rolls counted while the app was away wait for confirmation */
-var GS={};
-function askGap(){
-  if(!$("md").classList.contains("hide")||!$("fm").classList.contains("hide"))return;
-  for(var i=0;i<M.length;i++){var S=M[i];if(S&&S.pend&&!GS[i]){showGap(i,S);return}}
+/* rolls left pending by an older version are counted automatically */
+function addPend(){
+  var changed=false;
+  M.forEach(function(S){if(S&&S.pend){S.pend.forEach(function(x){for(var j=0;j<x.c;j++){S.log.push({l:x.l,n:x.n,t:x.t});S.good++;S.meters+=x.l;S.wt+=x.n}});delete S.pend;changed=true}});
+  if(changed)save();
 }
-function showGap(i,S){
-  GS[i]=1;mdK="gap";mdI=-1;
-  var tot=S.pend.reduce(function(a,x){return a+x.c},0);
-  $("mdt").textContent=un(i);
-  $("mdb").innerHTML='<div class="field"><label>وانت بعيد المفروض خلص '+tot+' رول. اتعمل كام فعلاً؟</label><input id="gapn" type="text" dir="ltr" inputmode="numeric" placeholder="من 0 لحد '+tot+'"></div><div class="err" id="gaperr"></div><button class="big" id="gapok">تأكيد</button>';
-  $("gapok").onclick=function(){
-    var v=Number($("gapn").value);
-    if($("gapn").value===""||!(v>=0&&v<=tot&&v===Math.floor(v))){$("gaperr").textContent="اكتب رقم من 0 لحد "+tot;return}
-    S.pend.forEach(function(x){for(var j=0;j<x.c&&v>0;j++,v--){S.log.push({l:x.l,n:x.n,t:x.t});S.good++;S.meters+=x.l;S.wt+=x.n}});
-    delete S.pend;closeMd();save();
-  };
-  $("md").classList.remove("hide");
-}
-
 /* engine: all machines tick together */
 function step(S,now){
   var c=calc(S.o,S.r,S.c,S.l,S.v),k=sh(S);
   if(!S.paused&&!S.done){
     var dt=now-S.last,g=0;
-    if(dt>300000&&S.el+dt*k>=c.ms){var tot=S.el+dt*k,N=Math.min(5000,Math.floor(tot/c.ms));S.run+=dt;S.exp+=dt/3600000*c.rph*k*(S.n||1);S.el=tot%c.ms;S.pend=(S.pend||[]).concat({c:N*(S.n||1),l:S.l,n:S.r-S.c,t:now});S.warned=false;dt=0}
     while(dt>0&&g++<5000){
       var rm=c.ms-S.el;
       if(dt*k>=rm){var rt=rm/k;S.run+=rt;S.exp+=rt/3600000*c.rph*k*(S.n||1);dt-=rt;for(var j=0;j<(S.n||1);j++){S.good++;S.meters+=S.l;S.wt+=S.r-S.c;S.log.push({l:S.l,n:S.r-S.c,t:now-dt})}S.el=0;S.warned=false}
@@ -1182,7 +1167,7 @@ function tick(){
     if(!S.paused&&rem(S).s<=WS&&!S.warned){S.warned=true;beep()}
   }
   if(page==="home")drawHome();else if(page==="mach"){drawHome();drawMach()}
-  drawGal();notify();askGap();
+  drawGal();notify();addPend();
   if(!$("om").classList.contains("hide")){syncO();drawOrd()}
   if(now-lastSave>2000){save();lastSave=now}
 }
