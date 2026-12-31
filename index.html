@@ -2947,17 +2947,31 @@ function esc2(t){return String(t).replace(/[&<>"]/g,function(c){return "&#"+c.ch
 function manage(){
   if(role!=="admin")return;
   var d=box("usr"),word="",keys=Object.keys(PERMS),ed=null,A=window.kpAcl;
-  /* t=العنوان p=الصلاحية v=عناصر الإظهار lv=ثلاث درجات ng=لا تظهر للزائر */
-  var UI=[["الماكينة",[{t:"تشغيل وإيقاف",p:"run",v:["stop","data","time"]},{t:"تسجيل الإنتاج والاسكراب",p:"rec",v:["good","cut","scrap","other"]},{t:"تعديل وحذف السجلات",p:"fix",v:["edit","del"]}]],
-  ["أوامر التشغيل والخامات",[{t:"أوامر التشغيل",p:"ord",v:["ord"],gt:"اسم الأمر على الماكينة"},{t:"الخامات",p:"mat",v:["mat"]}]],
-  ["السجلات والتقارير",[{t:"سجل الإنتاج",v:["log"]},{t:"الاسكراب",v:["scr"]},{t:"الإجماليات",v:["totals"]},{t:"سجل التوقفات",v:["stops"]},{t:"التقارير",v:["rep","exp"]}]],
-  ["أدوات",[{t:"الحاسبة",v:["calc"],ng:1},{t:"الإشعارات",v:["ntf"]},{t:"البحث",v:["srch"]}]],
-  ["الإدارة",[{t:"لوحة التحكم",p:"set"},{t:"النسخ والاسترجاع والمسح",p:"data"}]]];
-  var GUEST=[["يشوف كل حاجة",[]],["الماكينات بس",["ntf","ord","log","scr","calc","mat","srch","stops","rep","exp","totals"]]];
+  var SYS=[["تشغيل وإيقاف","run",["stop","data","time"]],["تسجيل الإنتاج والاسكراب","rec",["good","cut","scrap","other"]],["تعديل وحذف السجلات","fix",["edit","del"]],["أوامر التشغيل","ord",["ord"]],["الخامات","mat",["mat"]],["سجل الإنتاج",0,["log"]],["الاسكراب",0,["scr"]],["التقارير والإجماليات",0,["totals","stops","rep","exp"]],["الحاسبة",0,["calc"]],["الإشعارات",0,["ntf"]],["البحث",0,["srch"]],["لوحة التحكم","set"],["النسخ والاسترجاع والمسح","data"]];
+  var INFO={run:"تشغيل الماكينة وإيقافها، وبيانات الشغل والوقت.",rec:"تسجيل الرولات السليمة والقص والاسكراب.",fix:"تعديل أو حذف رولات وسجلات متسجلة.",ord:"أوامر التشغيل. من غير استخدام ما يفتحش صفحتها.",mat:"الخامات. الاستخدام يسمح بتعديلها.",log:"صفحة سجل الإنتاج.",scr:"صفحة الاسكراب.",totals:"الإجماليات وسجل التوقفات والتقارير وتصديرها.",calc:"الحاسبة.",ntf:"الإشعارات.",srch:"البحث في التطبيق.",set:"دخول لوحة التحكم وتغيير الإعدادات.",data:"النسخ الاحتياطي والاسترجاع ومسح البيانات. بيفعّل لوحة التحكم معاه."};
+  var TIPS={save:["حفظ","يحفظ التعديلات على الحساب."],close:["إلغاء","يقفل النافذة من غير حفظ."],mypw:["تغيير كلمة المرور","يغير كلمة مرور المدير."],code:["رمز استرداد","يعمل رمز جديد تسترد بيه حساب المدير لو نسيت كلمة المرور."]};
+  var ABOUT={"فني إنتاج":"تشغيل الماكينة وتسجيل الإنتاج.","مشرف وردية":"زي الفني، ومعاه تعديل السجلات والخامات وأوامر التشغيل.","مدير":"كل الصلاحيات."};
+  function tipFor(t){
+    var b=t.closest("button[data-u]"),row=t.closest(".pm-row[data-i]");
+    if(b&&b.dataset.u==="pre")return [b.dataset.n,ABOUT[b.dataset.n]];
+    if(b&&TIPS[b.dataset.u])return TIPS[b.dataset.u];
+    if(!row)return null;
+    var r=SYS[row.dataset.i],a=b?(b.dataset.u==="see"?"\nعرض: يظهر للموظف.":"\nاستخدام: يقدر يشتغل بيه."):"";
+    return [r[0],INFO[r[1]||r[2][0]]+a]}
+  function longPress(){
+    var tm,x,y,held=0;
+    function stop(){clearTimeout(tm)}
+    d.addEventListener("pointerdown",function(e){stop();held=0;var i=tipFor(e.target);if(!i)return;x=e.clientX;y=e.clientY;
+      tm=setTimeout(function(){held=1;var p=document.createElement("div");p.className="pm-tip";p.setAttribute("role","dialog");p.innerHTML="<div><b></b><p></p><small>دوس في أي مكان للإغلاق</small></div>";
+        p.querySelector("b").textContent=i[0];p.querySelector("p").textContent=i[1];
+        var at=Date.now();p.onclick=function(ev){ev.stopPropagation();if(Date.now()-at>400)p.remove()};d.appendChild(p)},500)});
+    d.addEventListener("pointermove",function(e){if(Math.abs(e.clientX-x)+Math.abs(e.clientY-y)>10)stop()});
+    ["pointerup","pointercancel"].forEach(function(n){d.addEventListener(n,stop)});
+    d.addEventListener("click",function(e){if(held){held=0;e.stopPropagation();e.preventDefault()}},true);
+    d.addEventListener("contextmenu",function(e){if(tipFor(e.target))e.preventDefault()})}
   function q(x){return d.querySelector(x)}
   function b(a,n,t,c){return '<button type="button" data-u="'+a+'" data-n="'+esc2(n)+'" class="'+(c||"")+'">'+t+'</button>'}
   function num(n){return n.toLocaleString("ar-EG")}
-  function hidden(v){return Object.keys(v).filter(function(k){return A.names[k]}).length}
   function job(n,x){return n==="guest"?"مشاهدة فقط":n==="admin"?"كل الصلاحيات":roleOf(x.p)}
   function name(n,u){return n==="guest"?"الزائر":u[n].name||(n==="admin"?"مدير النظام":n)}
   function seen(n,u){var l=logs().filter(function(e){return e.u===name(n,u)}).pop();return l?"آخر نشاط "+new Date(l.t).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"لسه ما دخلش"}
@@ -2966,7 +2980,8 @@ function manage(){
   var fr="",fs="";
   function login(n,u){return n==="guest"?"—":u[n].login||n}
   function item(n,u){var x=u[n]||{};
-    return '<tr'+(x.off?' class="off"':"")+'><td>'+b("open",n,esc2(name(n,u)),"um-link")+'<small>'+(n==="guest"?"من غير حساب":esc2(seen(n,u)))+'</small></td><td><bdi>'+esc2(login(n,u))+'</bdi></td><td>'+esc2(job(n,x))+'</td><td><em>'+(x.off?"موقوف":"شغال")+'</em></td></tr>'}
+    return '<tr'+(x.off?' class="off"':"")+'><td>'+b("open",n,esc2(name(n,u)),"um-link")+'<small>'+(n==="guest"?"من غير حساب":esc2(seen(n,u)))+'</small>'+(x.off?'<small><em>موقوف</em></small>':"")+'</td><td><bdi>'+esc2(login(n,u))+'</bdi></td><td>'+esc2(job(n,x))+'</td><td>'+(n==="admin"?"—":'<span class="um-acts">'+act("toggle",n,x.off?"play":"pause",x.off?"تشغيل الحساب":"إيقاف الحساب")+act("del",n,"trash-alt","حذف الحساب","um-del")+'</span>')+'</td></tr>'}
+  function act(a,n,i,t,c){return b(a,n,ic(i),c).replace("<button ",'<button title="'+t+'" aria-label="'+t+'" ')}
   function rows(){var u=users();
     var found=Object.keys(u).filter(function(n){var x=u[n]||{};return (!fr||job(n,x)===fr)&&(!fs||!!x.off===(fs==="off"))&&(name(n,u)+" "+login(n,u)).toLowerCase().indexOf(word)>=0});
     q(".ac-list").innerHTML=found.map(function(n){return item(n,u)}).join("")||'<tr><td colspan="4">مفيش نتايج</td></tr>';
@@ -2974,90 +2989,50 @@ function manage(){
     [].forEach.call(d.querySelectorAll(".ac-list tr"),function(r){r.onclick=function(e){var o=r.querySelector(".um-link");if(o&&!e.target.closest("button"))o.click()}})}
   function list(){ed=null;
     var u=users(),roles=Object.keys(u).map(function(n){return job(n,u[n]||{})}).filter(function(r,i,a){return a.indexOf(r)===i});
-    d.innerHTML='<div class="ac-home um"><input data-nk type="search" id="acq" placeholder="ابحث بالاسم أو اسم المستخدم" aria-label="بحث في المستخدمين"><div class="um-fil"><select id="umr" aria-label="فلتر الدور"><option value="">كل الأدوار</option>'+roles.map(function(r){return '<option value="'+esc2(r)+'">'+esc2(r)+'</option>'}).join("")+'</select><select id="ums" aria-label="فلتر الحالة"><option value="">كل الحالات</option><option value="on">شغال</option><option value="off">موقوف</option></select>'+b("new","",ic("user-plus")+" جديد","um-new")+'</div><p class="um-count" aria-live="polite"></p><div class="um-wrap"><table><thead><tr><th>الاسم</th><th>المستخدم</th><th>الدور</th><th>الحالة</th></tr></thead><tbody class="ac-list"></tbody></table></div></div>';
+    d.innerHTML='<div class="ac-home um"><input data-nk type="search" id="acq" placeholder="ابحث بالاسم أو اسم المستخدم" aria-label="بحث في المستخدمين"><div class="um-fil"><select id="umr" aria-label="فلتر الدور"><option value="">كل الأدوار</option>'+roles.map(function(r){return '<option value="'+esc2(r)+'">'+esc2(r)+'</option>'}).join("")+'</select><select id="ums" aria-label="فلتر الحالة"><option value="">كل الحالات</option><option value="on">شغال</option><option value="off">موقوف</option></select>'+b("new","",ic("user-plus")+" جديد","um-new")+'</div><p class="um-count" aria-live="polite"></p><div class="um-wrap"><table><thead><tr><th>الاسم</th><th>المستخدم</th><th>الدور</th><th>إجراء</th></tr></thead><tbody class="ac-list"></tbody></table></div></div>';
     var f=q("#acq"),a=q("#umr"),c=q("#ums");f.value=word;a.value=fr;if(a.selectedIndex<0){a.value=fr=""}c.value=fs;
     f.oninput=function(){word=this.value.trim().toLowerCase();rows()};a.onchange=function(){fr=a.value;rows()};c.onchange=function(){fs=c.value;rows()};rows()}
 
   function snap(){return JSON.stringify([ed.p.slice().sort(),Object.keys(ed.v).sort().map(function(k){return k+ed.v[k]}),ed.name,ed.login,ed.pw])}
   function open(n){var u=users(),x=u[n]||{};
-    ed={n:n,guest:n==="guest",admin:n==="admin",isNew:!n,tab:"info",
-      p:(n?(x.p||[]):ROLES["فني إنتاج"]).slice(),v:n&&n!=="admin"?A.get(n):{},name:x.name||"",login:x.login||n,pw:""};
-    ed.login0=ed.login;ed.sec={};
-    if(ed.isNew){var c=Object.keys(u).length+1;while(has(u,"user"+c))c++;ed.login="user"+c;ed.pw=rnd(8)}
-    ed.was=snap();
-    var two=!ed.guest&&!ed.isNew;
-    d.innerHTML='<div class="ac-ed" role="dialog" aria-modal="true"><div class="ac-card"><header>'+b("close","","✕","ac-x")+'<div><b></b><small></small></div></header>'+
-      (two?'<nav>'+b("tab","info","الحساب")+(ed.admin?"":b("tab","perm","الصلاحيات"))+'</nav>':"")+
-      '<section></section><footer><p id="ue" role="alert"></p><div>'+b("save","",ed.isNew?"إنشاء الحساب":"حفظ","ac-main")+b("close","","إلغاء")+'</div></footer></div></div>';
+    ed={n:n,admin:n==="admin",isNew:!n,p:(n?(x.p||[]):ROLES["فني إنتاج"]).slice(),v:n&&n!=="admin"?A.get(n):{},name:x.name||"",login:x.login||n,pw:""};
+    if(ed.isNew){var c=Object.keys(u).length+1;while(idOf(u,"user"+c))c++;ed.login="user"+c}
+    ed.login0=ed.login;ed.was=snap();
+    d.innerHTML='<div class="ac-ed" role="dialog" aria-modal="true"><div class="ac-card"><header>'+b("close","","✕","ac-x")+'<div><b></b><small></small></div></header><section>'+formHtml()+'</section><footer><p id="ue" role="alert"></p><div>'+b("save","",ed.isNew?"إنشاء الحساب":"حفظ","ac-main")+b("close","","إلغاء")+'</div></footer></div></div>';
     q(".ac-x").setAttribute("aria-label","إغلاق");
-    paintEd()}
-  function head(){var n=ed.n;
-    q(".ac-ed header b").textContent=ed.isNew?(ed.name||"حساب جديد"):name(n,users());
-    q(".ac-ed header small").textContent=ed.isNew?"بيانات الموظف وصلاحياته":ed.guest?"اللي بيدخل من غير حساب":ed.admin?"كل الصلاحيات":roleOf(ed.p)+(hidden(ed.v)?" · مخفي "+num(hidden(ed.v)):"");
-    q('.ac-ed footer [data-u="save"]').disabled=!ed.isNew&&snap()===ed.was}
-  function all(r){return !!r.v&&r.v.every(function(k){return ed.v[k]==="hide"})}
-  function level(r){
-    if(all(r))return 0;
-    if(r.p&&!ed.guest&&ed.p.indexOf(r.p)>=0)return 2;
-    if(r.p&&!r.v)return 0;
-    return !r.p&&r.v.some(function(k){return ed.v[k]==="lock"})?0:1}
-  function perm(k,on){ed.p=ed.p.filter(function(z){return z!==k&&!(k==="set"&&!on&&z==="data")});if(on){ed.p.push(k);if(k==="data"&&ed.p.indexOf("set")<0)ed.p.push("set")}}
-  function setLevel(r,n){var v=r.v||[],real=r.p&&!ed.guest;
-    if(real)perm(r.p,n===2);
-    if(n===0)v.forEach(function(k){ed.v[k]="hide"});
-    else v.forEach(function(k){delete ed.v[k]})}
-  function rowHtml(r,i){
-    var lv=level(r),title=ed.guest&&r.gt||r.t;
-    var o=[[0,"مخفي"]];if(r.v)o.push([1,"عرض"]);if(r.p&&!ed.guest)o.push([2,"استخدام"]);
-    return '<div class="ac-line"><span class="ac-name"><b>'+title+'</b></span><div class="ac-seg">'+o.map(function(x){return '<button type="button" data-u="lv" data-n="'+i+'" data-l="'+x[0]+'" aria-pressed="'+(lv===x[0])+'">'+x[1]+'</button>'}).join("")+'</div></div>'}
-  var FLAT=[];UI.forEach(function(g){FLAT=FLAT.concat(g[1])});
-  function permsHtml(){
-    if(ed.guest)return '<div class="ac-card"><div class="ac-line"><span class="ac-name"><b>يشوف الكروت من بره فقط</b></span></div></div>';
-    var none=!hidden(ed.v),h='<div class="ac-pre">';
-    if(ed.guest)h+=GUEST.map(function(g,i){var same=hidden(ed.v)===g[1].length&&g[1].every(function(k){return ed.v[k]});return '<button type="button" data-u="gpre" data-n="'+i+'" aria-pressed="'+same+'">'+g[0]+'</button>'}).join("");
-    else h+=Object.keys(ROLES).map(function(k){return '<button type="button" data-u="pre" data-n="'+k+'" aria-pressed="'+(none&&roleOf(ed.p)===k)+'">'+k+'</button>'}).join("");
-    h+='</div>';
-    UI.forEach(function(g){var list=g[1].filter(function(r){return ed.guest?r.v&&!r.ng:true});if(!list.length)return;
-      var on=list.filter(function(r){return level(r)>0}).length;
-      h+='<details class="ac-sec" data-sec="'+g[0]+'"'+(ed.sec[g[0]]?" open":"")+'><summary>'+g[0]+'<small>'+num(on)+' من '+num(list.length)+'</small></summary><div class="ac-card">'+list.map(function(r){return rowHtml(r,FLAT.indexOf(r))}).join("")+'</div></details>'});
-    return h}
-  function infoHtml(){
-    var x=!ed.isNew&&users()[ed.n];
-    var h='<label for="um">اسم الموظف</label><input data-nk id="um" maxlength="30"><label for="un">اسم المستخدم (للدخول)</label><input data-nk id="un" dir="ltr" autocapitalize="none"'+'>';
-    if(!ed.admin)h+='<label for="uw">'+(x?"كلمة مرور جديدة (سيبها فاضية لو مش هتغيرها)":"كلمة المرور (٦ خانات على الأقل)")+'</label><input data-nk type="password" id="uw" dir="ltr" autocomplete="new-password"><p>الموظف هيتطلب منه يغيرها أول ما يدخل.</p>';
-    if(!ed.admin)h+='<div class="ac-acts">'+b("gen","",ic("magic")+" كلمة مرور تلقائية")+b("see","",ic("eye")+" إظهار / إخفاء")+'</div>';
-    if(ed.admin)h+='<div class="ac-acts">'+b("mypw","",ic("lock")+" تغيير كلمة المرور")+b("code","",ic("key")+" رمز استرداد جديد")+'</div><p id="accode">لو نسيت كلمة المرور مش هترجع من غيره.</p>';
-    if(x&&!ed.admin)h+='<div class="ac-acts">'+b("toggle","",ic(x.off?"play":"pause")+(x.off?" تشغيل الحساب":" إيقاف الحساب"))+b("del","",ic("trash-alt")+" حذف الحساب","ac-dng")+'</div>';
-    if(x)h+='<details class="ac-sec"><summary>النشاط</summary>'+actHtml()+'</details>';
-    return h}
-  function actHtml(){
-    var me=name(ed.n,users()),l=logs().filter(function(e){return e.u===me}).reverse().slice(0,50);
-    return l.length?'<div class="ac-card">'+l.map(function(e){return '<div class="ac-log"><b>'+esc2(e.a)+'</b><small>'+esc2(new Date(e.t).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}))+'</small></div>'}).join("")+'</div>':'<p>لسه مفيش عمليات للحساب ده.</p>'}
-  function newHtml(){
-    var about={"فني إنتاج":"تشغيل الماكينة وتسجيل الإنتاج","مشرف وردية":"تشغيل وتعديل السجلات وأوامر التشغيل","مدير":"كل الصلاحيات"};
-    return '<div class="nu-sec"><h5>بيانات الموظف</h5><label for="um">الاسم</label><input data-nk id="um" maxlength="30" placeholder="مثال: أحمد علي"><label>الوظيفة</label><div class="nu-roles">'+Object.keys(ROLES).map(function(k){return '<button type="button" data-u="pre" data-n="'+k+'" aria-pressed="'+(!hidden(ed.v)&&roleOf(ed.p)===k)+'"><b>'+k+'</b><small>'+(about[k]||"")+'</small></button>'}).join("")+'</div></div>'+
-      '<div class="nu-sec"><h5>بيانات الدخول</h5><label for="un">اسم المستخدم</label><input data-nk id="un" dir="ltr" autocapitalize="none"><label for="uw">كلمة المرور</label><div class="nu-pw"><input data-nk type="text" id="uw" dir="ltr" autocomplete="off">'+b("gen","",ic("sync-alt")+" توليد")+'</div><p>الموظف هيغيرها أول ما يدخل.</p></div>'+
-      '<details class="nu-more"'+(ed.more?" open":"")+'><summary>تخصيص الصلاحيات (اختياري)</summary>'+permsHtml().replace(/<div class="ac-pre">.*?<\/div>/,"")+'</details>'}
-  function paintEd(top){
-    var s=q(".ac-ed section"),y=top?0:s.scrollTop;
-    s.innerHTML=ed.isNew?newHtml():ed.tab==="info"?infoHtml():permsHtml();s.scrollTop=y;
-    [].forEach.call(s.querySelectorAll("[data-sec]"),function(x){x.ontoggle=function(){ed.sec[x.dataset.sec]=x.open}});
-    var m=s.querySelector(".nu-more");if(m)m.ontoggle=function(){ed.more=m.open};
-    [].forEach.call(d.querySelectorAll('[data-u="tab"]'),function(t){t.setAttribute("aria-pressed",t.dataset.n===ed.tab)});
-    if(ed.tab==="info"||ed.isNew)[["um","name"],["un","login"],["uw","pw"]].forEach(function(f){var e=q("#"+f[0]);if(!e)return;e.value=ed[f[1]]||"";e.oninput=function(){ed[f[1]]=this.value;head()}});
+    [["um","name"],["un","login"],["uw","pw"]].forEach(function(f){var e=q("#"+f[0]);if(!e)return;e.value=ed[f[1]]||"";e.oninput=function(){ed[f[1]]=this.value;head()}});
     head()}
+  function head(){
+    q(".ac-ed header b").textContent=ed.isNew?(ed.name||"حساب جديد"):name(ed.n,users());
+    var custom=Object.keys(ed.v).length>0;
+    q(".ac-ed header small").textContent=ed.isNew?"مستخدم جديد":ed.admin?"كل الصلاحيات":custom?"صلاحيات خاصة":roleOf(ed.p);
+    [].forEach.call(d.querySelectorAll('[data-u="see"],[data-u="use"]'),function(t){var r=SYS[t.dataset.n];t.setAttribute("aria-checked",t.dataset.u==="see"?sees(r):ed.p.indexOf(r[1])>=0)});
+    [].forEach.call(d.querySelectorAll('[data-u="pre"]'),function(t){t.setAttribute("aria-pressed",!custom&&roleOf(ed.p)===t.dataset.n)});
+    q('.ac-ed footer [data-u="save"]').disabled=!ed.isNew&&snap()===ed.was}
+  function sees(r){return !r[2].every(function(k){return ed.v[k]==="hide"||(!r[1]&&ed.v[k]==="lock")})}
+  function perm(k,on){ed.p=ed.p.filter(function(z){return z!==k&&!(k==="set"&&!on&&z==="data")});if(on){ed.p.push(k);if(k==="data"&&ed.p.indexOf("set")<0)ed.p.push("set")}}
+  function show(r,on){(r[2]||[]).forEach(function(k){if(on)delete ed.v[k];else ed.v[k]="hide"})}
+  function permHtml(){
+    function box(a,i,t){return '<button type="button" role="checkbox" class="pm-box" data-u="'+a+'" data-n="'+i+'" aria-label="'+t+" "+SYS[i][0]+'">✓</button>'}
+    return '<div class="nu-sec"><h5>الصلاحيات</h5><p>دوس مطولًا على أي بند عشان تعرف وظيفته.</p><div class="pm-row pm-head"><span>النظام</span><span>عرض</span><span>استخدام</span></div>'+SYS.map(function(r,i){return '<div class="pm-row" data-i="'+i+'"><span>'+r[0]+'</span><span>'+(r[2]?box("see",i,"عرض"):"")+'</span><span>'+(r[1]?box("use",i,"استخدام"):"")+'</span></div>'}).join("")+'</div>'}
+  function formHtml(){
+    var h='<div class="nu-sec"><h5>بيانات الدخول</h5><label for="um">اسم الموظف</label><input data-nk id="um" maxlength="30"><label for="un">اسم المستخدم</label><input data-nk id="un" dir="ltr" autocapitalize="none">';
+    if(!ed.admin)h+='<label for="uw">'+(ed.isNew?"كلمة المرور":"كلمة مرور جديدة")+'</label><input data-nk type="password" id="uw" dir="ltr" autocomplete="new-password" placeholder="'+(ed.isNew?"٦ خانات على الأقل":"سيبها فاضية لو مش هتتغير")+'">';
+    h+='</div>';
+    if(ed.admin)h+='<div class="ac-acts">'+b("mypw","",ic("lock")+" تغيير كلمة المرور")+b("code","",ic("key")+" رمز استرداد")+'</div><p id="accode"></p>';
+    else h+='<div class="nu-sec"><h5>الوظيفة</h5><div class="ac-pre">'+Object.keys(ROLES).map(function(k){return '<button type="button" data-u="pre" data-n="'+k+'">'+k+'</button>'}).join("")+'</div></div>'+permHtml();
+    return h}
   function save(){
     var u=users(),n=ed.n,login=String(ed.login||"").trim().toLowerCase(),nm=ed.name.trim(),w=ed.pw;
-    function no(t,tab){if(tab&&ed.tab!==tab){ed.tab=tab;paintEd(true)}q("#ue").textContent=t}
-    if(ed.guest){A.put("guest",ed.v);logIt("تعديل صلاحيات الزائر");list();return}
-    if((ed.isNew||ed.admin||login!==ed.login0)&&!/^[^\s]{3,20}$/.test(login))return no("اسم المستخدم من ٣ لـ ٢٠ حرف من غير مسافات","info");
-    if(login==="guest"||login==="__proto__")return no("اختار اسم مستخدم تاني","info");
-    var other=idOf(u,login);if(other&&other!==n)return no("اسم المستخدم ده موجود","info");
+    function no(t){q("#ue").textContent=t}
+    if((ed.isNew||ed.admin||login!==ed.login0)&&!/^[^\s]{3,20}$/.test(login))return no("اسم المستخدم من ٣ لـ ٢٠ حرف من غير مسافات");
+    if(login==="guest"||login==="__proto__")return no("اختار اسم مستخدم تاني");
+    var other=idOf(u,login);if(other&&other!==n)return no("اسم المستخدم ده موجود");
     if(ed.isNew)n=newId(u,login);
-    if(!nm&&!ed.admin)return no("اكتب اسم الموظف","info");
-    if(nm&&Object.keys(u).some(function(k){return k!==n&&name(k,u)===nm}))return no("الاسم ده لحساب تاني، ميّزه عشان السجل ما يتلخبطش","info");
-    if(!ed.admin&&((ed.isNew&&!w)||(w&&w.length<6)))return no("كلمة المرور ٦ خانات على الأقل","info");
-    if(w&&w.toLowerCase()===login)return no("كلمة المرور ماينفعش تبقى زي اسم المستخدم","info");
+    if(!nm&&!ed.admin)return no("اكتب اسم الموظف");
+    if(nm&&Object.keys(u).some(function(k){return k!==n&&name(k,u)===nm}))return no("الاسم ده لحساب تاني، ميّزه عشان السجل ما يتلخبطش");
+    if(!ed.admin&&((ed.isNew&&!w)||(w&&w.length<6)))return no("كلمة المرور ٦ خانات على الأقل");
+    if(w&&w.toLowerCase()===login)return no("كلمة المرور ماينفعش تبقى زي اسم المستخدم");
     var x=ed.isNew?{}:u[n];
     if(w){var m=make(w);x.s=m.s;x.h=m.h;x.mc=1}
     delete x.pin;x.v=3;x.name=nm;
@@ -3065,26 +3040,22 @@ function manage(){
     u[n]=x;if(!saveUsers(u))return no("تعذر الحفظ، المساحة ممتلئة");
     if(!ed.admin)A.put(n,ed.v);
     logIt((ed.isNew?"إضافة حساب: ":"تعديل حساب: ")+n);apply();list()}
+  longPress();
   d.onclick=function(e){
     var t=e.target.closest("button[data-u]");if(!t)return;
-    var a=t.dataset.u,n=t.dataset.n,r=FLAT[n],u=users();
+    var a=t.dataset.u,n=t.dataset.n,u=users();
     if(a==="open")open(n);else if(a==="new")open("");
     else if(a==="close"){if(snap()!==ed.was&&!ed.leave){ed.leave=1;q("#ue").textContent="فيه تعديلات ما اتحفظتش. دوس إلغاء تاني لو عايز تسيبها.";return}list()}
     else if(a==="save")save();
-    else if(a==="gen"){ed.pw=rnd(8);var w=q("#uw");w.type="text";w.value=ed.pw;head()}
-    else if(a==="see"){var w2=q("#uw");w2.type=w2.type==="password"?"text":"password"}
     else if(a==="mypw")pwPop();
-    else if(a==="tab"){ed.tab=n;paintEd(true)}
     else if(a==="code"){var c=rnd(10);u.admin.r=make(c);if(saveUsers(u)){logIt("رمز استرداد جديد");q("#accode").innerHTML="اكتبه في مكان آمن، مش هيظهر تاني: <output>"+c+"</output>"}}
-    else if(a==="toggle"){u[ed.n].off=!u[ed.n].off;saveUsers(u);logIt((u[ed.n].off?"إيقاف حساب: ":"تشغيل حساب: ")+ed.n);paintEd()}
-    else if(a==="del"){var id=ed.n;askDel("تحذف حساب "+name(id,u)+"؟",function(){delete u[id];saveUsers(u);A.put(id,{});logIt("حذف حساب: "+id);list()})}
-    else{
-      ed.leave=0;q("#ue").textContent="";
-      if(a==="lv")setLevel(r,+t.dataset.l);
-      else if(a==="sw")setLevel(r,level(r)>0?0:1);
-      else if(a==="pre"){ed.p=ROLES[n].slice();ed.v={}}
-      else if(a==="gpre"){ed.v={};GUEST[n][1].forEach(function(k){ed.v[k]="hide"})}
-      paintEd()}
+    else if(a==="toggle"){u[n].off=!u[n].off;if(!saveUsers(u))return;logIt((u[n].off?"إيقاف حساب: ":"تشغيل حساب: ")+n);rows()}
+    else if(a==="del")askDel("تحذف حساب "+name(n,u)+"؟",function(){var v=users();delete v[n];if(!saveUsers(v))return;A.put(n,{});logIt("حذف حساب: "+n);list()});
+    else if(a==="pre"||a==="see"||a==="use"){
+      if(a==="pre"){ed.p=ROLES[n].slice();ed.v={}}
+      else{var r=SYS[n],on=t.getAttribute("aria-checked")!=="true";
+        if(a==="see"){show(r,on);if(!on&&r[1])perm(r[1],false)}else{perm(r[1],on);if(on)show(r,true)}}
+      ed.leave=0;q("#ue").textContent="";head()}
   };
   list();
 }
@@ -4917,7 +4888,23 @@ html body #setf #cpdose .dfoot{flex:none;padding:10px 12px}
 html body #usr .ac-sec>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:0 12px;font-weight:800;color:var(--ac,#0f766e);cursor:pointer}
 html body #usr .ac-sec>summary small{margin-inline-start:auto;color:#64748b;font-weight:600}
 html body #usr .ac-sec>summary::after{content:"‹";font-size:1.3rem}html body #usr .ac-sec[open]>summary::after{transform:rotate(-90deg)}
-html body #usr .ac-sec>.ac-card{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}</style>
+html body #usr .ac-sec>.ac-card{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}
+html body #usr .um-acts{display:flex;gap:4px;justify-content:center}
+html body #usr .um-acts button{width:34px;height:34px;min-height:34px;padding:0;border:1px solid var(--line);border-radius:9px;background:#fff!important;color:var(--ac,#0f766e)!important}
+html body #usr .um-acts button.um-del{color:#b91c1c!important;border-color:#fecaca}
+html body #usr .um-wrap th,html body #usr .um-wrap td{padding-inline:4px}
+html body #usr .um-wrap table{width:100%!important;min-width:0!important;table-layout:fixed}
+html body #usr .um-wrap th,html body #usr .um-wrap td{width:auto!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere}
+html body #usr .um-wrap th:last-child,html body #usr .um-wrap td:last-child{width:84px!important;text-align:center}
+html body #usr .pm-row{display:grid;grid-template-columns:1fr 58px 58px;align-items:center;justify-items:center;gap:4px;min-height:46px;border-top:1px solid var(--line);font-size:.82rem;font-weight:700}
+html body #usr .pm-row>span:first-child{justify-self:start}
+html body #usr .pm-head{min-height:32px;border:0;color:#64748b;font-size:.72rem}
+html body #usr .pm-row button.pm-box{width:30px;height:30px;min-height:30px;padding:0;border:2px solid #cbd5e1;border-radius:8px;background:#fff!important;color:transparent!important;font-size:16px;font-weight:800}
+html body #usr .pm-row button.pm-box[aria-checked="true"]{background:var(--ac,#0f766e)!important;border-color:var(--ac,#0f766e);color:#fff!important}
+html body #usr .ac-ed button,html body #usr .pm-row{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html body #usr .pm-tip{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(15,23,42,.45)}
+html body #usr .pm-tip>div{max-width:320px;padding:18px;border-radius:16px;background:#fff;color:#0f172a;text-align:center;white-space:pre-line}
+html body #usr .pm-tip small{color:#64748b}</style>
 <style>html body #setf .pgbox{display:flex;flex-direction:column;gap:8px;padding-bottom:70px}
 html body #setf .pgrow{display:flex;align-items:center;gap:12px;margin:0;padding:10px 12px;border:1px solid #dbe5e4;border-radius:12px;background:#fff;cursor:pointer}
 html body #setf .pgrow input{flex:none;-webkit-appearance:auto;appearance:auto;width:22px;height:22px;min-height:0;padding:0;accent-color:#0f766e}
