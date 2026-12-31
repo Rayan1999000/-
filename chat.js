@@ -93,7 +93,14 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
 #kchat header button{width:36px;height:36px;line-height:1;background:transparent}#kchat header button:active{background:rgba(255,255,255,.2)}
 #kchat .kctt{line-height:1.35}#kchat .kctt b{font-size:16px}#kchat #kcst{margin:0;font-size:11.5px;line-height:1.35}
 #kcav{display:flex;flex:none}#kchat header .kav{width:38px;height:38px;font-size:16px}#kchat header .kav u{width:9px;height:9px}
-@media (min-width:701px){#kcback{display:none!important}}`;
+#kchat{pointer-events:none;background:none;place-items:end center}#kchat,body.kbon #kchat{padding:10px 10px calc(env(safe-area-inset-bottom,0px) + 76px)}body.kbon #kchat{padding-bottom:6px}
+#kchat .kcwin{pointer-events:auto;width:min(390px,100%);height:min(540px,100%);border-radius:18px;border:1px solid rgba(15,23,42,.14);box-shadow:0 16px 44px rgba(15,23,42,.35)}
+#kchat.max,body.kbon #kchat.max{padding:env(safe-area-inset-top,0px) 0 0}#kchat.max .kcwin{width:100%;height:100%;border:0;border-radius:0;translate:none!important}
+#kchat header{cursor:move}#kchat header button{width:32px;height:32px;font-size:18px}
+#kchat #kcge{padding:0;gap:0;background:#f4f7f7}#kchat #kcge header{cursor:default}.kcgb{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;padding:10px}#kchat #kcge .kcs{margin:0;border-radius:12px!important}
+#kcgm{background:#fff;border:1px solid #e1e8e7;border-radius:12px;min-height:0}#kchat #kcgm label{gap:10px;padding:7px 12px;cursor:pointer}#kcgm label span:nth-child(2){flex:1}#kcgm label:has(:checked){background:#e9f6f3}#kcgm .kav{width:34px;height:34px;font-size:15px}#kcgm .kav u{display:none}
+.kcgf{padding:10px;background:#fff;border-top:1px solid #e1e8e7}#kchat #kcgsave{width:100%;height:42px;border:0;border-radius:12px;background:#0f766e;color:#fff;font:700 15px Cairo,sans-serif}
+@media (min-width:701px){#kchat{place-items:end start}#kchat .kcwin{width:min(760px,100%);height:min(580px,100%)}#kchat.max .kcwin{width:100%;height:100%}#kcback{display:none!important}}`;
   document.head.appendChild(css);
 
   var LENS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
@@ -102,10 +109,10 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
   var badge = btn.appendChild(el("b"));
   var box = el("div"); box.id = "kchat"; box.hidden = true;
   box.innerHTML = '<div class="kcwin" role="dialog" aria-label="المحادثات">' +
-    '<div class="kcside"><header><span class="kctt"><b>المحادثات</b></span><button type="button" id="kcfind" aria-label="بحث في المحادثات">' + LENS + '</button><button type="button" id="kcnew" aria-label="مجموعة جديدة" title="مجموعة جديدة">＋</button><button type="button" id="kcx" aria-label="إغلاق">✕</button></header><input id="kcq" class="kcs" type="search" placeholder="ابحث عن اسم أو رسالة" hidden><div id="kclist"></div></div>' +
-    '<div class="kcmain"><header id="kchd"><button type="button" id="kcback" aria-label="رجوع">→</button><span id="kcav"></span><span class="kctt"><b id="kct"></b><span id="kcst"></span></span><button type="button" id="kcfind2" aria-label="بحث في الرسائل">' + LENS + '</button><button type="button" id="kcedit" aria-label="تعديل المجموعة">⚙</button><button type="button" id="kcx2" aria-label="إغلاق">✕</button></header><input id="kcq2" class="kcs" type="search" placeholder="ابحث في الرسائل" hidden><div id="kcmsgs"></div>' +
+    '<div class="kcside"><header><span class="kctt"><b>المحادثات</b></span><button type="button" id="kcfind" aria-label="بحث في المحادثات">' + LENS + '</button><button type="button" id="kcnew" aria-label="مجموعة جديدة" title="مجموعة جديدة">＋</button><button type="button" class="kcmax" aria-label="تكبير" title="تكبير">⛶</button><button type="button" id="kcx" aria-label="إغلاق">✕</button></header><input id="kcq" class="kcs" type="search" placeholder="ابحث عن اسم أو رسالة" hidden><div id="kclist"></div></div>' +
+    '<div class="kcmain"><header id="kchd"><button type="button" id="kcback" aria-label="رجوع">→</button><span id="kcav"></span><span class="kctt"><b id="kct"></b><span id="kcst"></span></span><button type="button" id="kcfind2" aria-label="بحث في الرسائل">' + LENS + '</button><button type="button" id="kcedit" aria-label="تعديل المجموعة">⚙</button><button type="button" class="kcmax" aria-label="تكبير" title="تكبير">⛶</button><button type="button" id="kcx2" aria-label="إغلاق">✕</button></header><input id="kcq2" class="kcs" type="search" placeholder="ابحث في الرسائل" hidden><div id="kcmsgs"></div>' +
     '<div id="kcbar"><label id="kcadd" aria-label="إرفاق صورة أو ملف">📎<input id="kcf" type="file" hidden></label><input id="kcin" type="text" maxlength="500" placeholder="اكتب رسالة" autocomplete="off"><button type="button" id="kcsend" aria-label="إرسال">' + svg("M21 3L2 11l7 2.500L11.500 21z") + '</button></div></div>' +
-    '<div id="kcge" hidden><b id="kcgt"></b><input id="kcgn" class="kcs" type="text" maxlength="40" placeholder="اسم المجموعة"><div id="kcgm"></div><button type="button" id="kcgsave">حفظ المجموعة</button><button type="button" id="kcgdel">حذف المجموعة</button><button type="button" id="kcgx" class="alt">إلغاء</button></div></div>';
+    '<div id="kcge" hidden><header><button type="button" id="kcgx" aria-label="رجوع">→</button><span class="kctt"><b id="kcgt"></b><span id="kcgc"></span></span><button type="button" id="kcgdel" aria-label="حذف المجموعة" title="حذف المجموعة">🗑</button></header><div class="kcgb"><input id="kcgn" class="kcs" type="text" maxlength="40" placeholder="اسم المجموعة"><input id="kcgq" class="kcs" type="search" placeholder="ابحث عن شخص"><div id="kcgm"></div></div><div class="kcgf"><button type="button" id="kcgsave">حفظ المجموعة</button></div></div></div>';
   document.body.appendChild(btn); document.body.appendChild(box);
   var $ = function (i) { return document.getElementById(i); };
   var open = null, who = "", shown = null, editing = null;
@@ -172,17 +179,21 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
     $("kcgn").value = g ? g.n : ""; $("kcgdel").hidden = !g;
     $("kcgm").textContent = "";
     people().forEach(function (n) {
-      var l = $("kcgm").appendChild(el("label")), c = l.appendChild(el("input"));
-      c.type = "checkbox"; c.value = n; c.checked = !!g && g.m.indexOf(n) >= 0;
-      l.appendChild(el("span", "", name(n)));
+      var l = $("kcgm").appendChild(el("label")), c;
+      l.appendChild(avatar(n)); l.appendChild(el("span", "", name(n)));
+      c = l.appendChild(el("input")); c.type = "checkbox"; c.value = n; c.checked = !!g && g.m.indexOf(n) >= 0; c.onchange = count;
     });
+    $("kcgq").value = ""; count();
     $("kcge").hidden = false;
   }
+  function picked() { return [].map.call($("kcgm").querySelectorAll("input:checked"), function (c) { return c.value; }); }
+  function count() { var n = picked().length; $("kcgc").textContent = "اخترت " + n.toLocaleString("ar-EG") + " من " + people().length.toLocaleString("ar-EG"); $("kcgsave").disabled = !n || !$("kcgn").value.trim(); }
+  $("kcgn").oninput = count;
+  $("kcgq").oninput = function () { var q = this.value.trim().toLowerCase(); [].forEach.call($("kcgm").children, function (l) { l.hidden = !has(l.children[1].textContent, q); }); };
   function saveGroups(a) { kvSet("kc:groups", JSON.stringify(a)); $("kcge").hidden = true; }
   $("kcgsave").onclick = function () {
-    var n = $("kcgn").value.trim(), m = [].map.call($("kcgm").querySelectorAll("input:checked"), function (c) { return c.value; });
-    if (!n) return void alert("اكتب اسم المجموعة");
-    if (!m.length) return void alert("اختار شخص واحد على الأقل");
+    var n = $("kcgn").value.trim(), m = picked();
+    if (!n || !m.length) return;
     var g = { id: editing || "g:" + Date.now(), n: n, m: [who].concat(m) }, a = get("kc:groups", []).filter(function (x) { return x.id !== g.id; });
     saveGroups(a.concat(g)); go(g.id);
   };
@@ -208,9 +219,33 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
   }
   function beat() { if (who && !document.hidden) kvSet("kcp:" + who, String(Date.now())); }
   function close() { if (document.activeElement) document.activeElement.blur(); box.hidden = true; reset(); refresh(); }
-  btn.onclick = function () { box.hidden = false; refresh(); };
+  btn.onclick = function () { if (dragged) return void (dragged = false); box.hidden = false; refresh(); };
   $("kcx").onclick = $("kcx2").onclick = close;
-  box.onclick = function (e) { if (e.target === box) close(); };
+  // floating window: drag by the header, drag the bubble, maximise
+  function drag(handle, target, moved) {
+    var p = null, x = 0, y = 0;
+    handle.style.touchAction = "none";
+    handle.addEventListener("pointerdown", function (e) {
+      if (box.classList.contains("max") && target !== btn) return;
+      if (target !== btn && e.target.closest("button,input")) return;
+      var r = target.getBoundingClientRect(); p = { x: e.clientX, y: e.clientY, l: r.left - x, t: r.top - y, w: r.width, h: r.height, ox: x, oy: y, far: false };
+      handle.setPointerCapture(e.pointerId);
+    });
+    handle.addEventListener("pointermove", function (e) {
+      if (!p) return;
+      var dx = e.clientX - p.x, dy = e.clientY - p.y;
+      if (!p.far && Math.abs(dx) + Math.abs(dy) < 8) return;
+      p.far = true;
+      x = Math.max(-p.l, Math.min(innerWidth - p.w - p.l, p.ox + dx)); y = Math.max(-p.t, Math.min(innerHeight - p.h - p.t, p.oy + dy));
+      target.style.translate = x + "px " + y + "px";
+    });
+    handle.addEventListener("pointerup", function () { if (p && moved) moved(p.far); p = null; });
+    handle.addEventListener("pointercancel", function () { p = null; });
+  }
+  var win = box.firstChild, dragged = false;
+  [].forEach.call(win.querySelectorAll(".kcside header,#kchd"), function (h) { drag(h, win); });
+  drag(btn, btn, function (far) { dragged = far; });
+  [].forEach.call(win.querySelectorAll(".kcmax"), function (b) { b.onclick = function () { box.classList.toggle("max"); }; });
   addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden) close(); });
   $("kcback").onclick = function () { $("kcin").blur(); open = null; draw(); };
   $("kcsend").onclick = send;
