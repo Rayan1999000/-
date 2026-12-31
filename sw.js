@@ -1,4 +1,4 @@
-var C = "karawia-v35";
+var C = "karawia-v56";
 var SHELL = ["./", "index.html", "config.js", "cloud.js", "export.js", "status.js",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js", "manifest.webmanifest", "icon-r-192.png", "icon-t-192.png", "icon-r-512.png", "icon-t-512.png",
 
