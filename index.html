@@ -1029,7 +1029,7 @@ function openSettings(){
 }
 function mark(q,b){[].forEach.call($("setf").querySelectorAll(q),function(x){x.classList.toggle("on",x===b)})}
 function cpPrev(){var v=$("cpprev");v.className=CFG.img?"":"kmark";v.style.backgroundImage=CFG.img?"url("+CFG.img+")":""}
-function machRows(){return MS().map(function(i){return '<div class="cprow"><span>الاسم</span><input type="text" class="cpnm" data-m="'+i+'" maxlength="30" value="'+esc(nm(i))+'"><button type="button" class="cpdel" data-a="mdel:'+i+'" aria-label="حذف الماكينة"><i class="fas fa-trash-alt"></i></button></div><button type="button" class="cpbtn" data-dopen="'+i+'">الخراطيم والنسب</button>'}).join("")+'<button type="button" class="cpbtn" data-a="madd"><i class="fas fa-plus"></i>&nbsp;إضافة ماكينة</button><div class="err" id="cpmerr"></div>'}
+function machRows(){return MS().map(function(i,k){var x=extCfg(i),h=x.reduce(function(t,n){return t+n},0);return '<div class="mcard"><div class="mtop"><b class="mno">'+(k+1)+'</b><input type="text" class="cpnm" data-m="'+i+'" maxlength="30" aria-label="اسم الماكينة" value="'+esc(nm(i))+'"><button type="button" class="cpdel" data-a="mdel:'+i+'" aria-label="حذف الماكينة"><i class="fas fa-trash-alt"></i></button></div><button type="button" class="mopen" data-dopen="'+i+'"><span><strong>الخراطيم والنسب</strong><small>إكسترودر: '+x.length+'، خراطيم: '+h+'</small></span><i class="fas fa-chevron-left"></i></button></div>'}).join("")+'<button type="button" class="cpbtn" data-a="madd"><i class="fas fa-plus"></i>&nbsp;إضافة ماكينة</button><div class="err" id="cpmerr"></div>'}
 function machSave(){try{localStorage.setItem(NK,JSON.stringify(names));localStorage.setItem("film_mach_del",JSON.stringify(DEL))}catch(e){}}
 function machRedraw(){machSave();save();buildCards();drawHome();$("cpms").innerHTML=machRows();doseRedraw()}
 function cpKeys(){return Object.keys(localStorage).filter(function(k){return /^(film_|kpst|kbst|kblang)/.test(k)})}
@@ -1090,10 +1090,10 @@ var doseM=-1;
 function doseHtml(){
   if(doseM<0||MS().indexOf(doseM)<0){doseM=-1;return ""}
   var a=extCfg(doseM);
-  return '<div class="dzbox"><div class="dhead"><b>'+esc(nm(doseM))+' — الخراطيم والنسب</b><button type="button" data-dclose="1" aria-label="إغلاق">✕</button></div><label class="cprow"><span>عدد الإكسترودرات</span><select data-exn="'+doseM+'">'+extOpts(8,a.length)+'</select></label>'+a.map(function(n,i){var x="ABCDEFGH"[i],r="";for(var h=1;h<=n;h++)r+='<label><span>'+x+h+'</span><input type="text" dir="ltr" maxlength="12" placeholder="10/100%" data-dm="'+doseM+'" data-k="'+x+h+'" value="'+esc(doseOf(doseM,x+h,h,n))+'"></label>';return '<div class="cpgrp"><h4>إكسترودر '+x+'</h4><label class="cprow"><span>عدد الخراطيم</span><select data-exh="'+doseM+'" data-i="'+i+'">'+extOpts(12,n)+'</select></label><div class="dgrid">'+r+'</div></div>'}).join("")+'<button type="button" class="cpbtn" data-dclose="1">تم</button></div>'
+  return '<div class="dzbox"><div class="dhead"><button type="button" data-dclose="1" aria-label="رجوع"><i class="fas fa-arrow-right"></i></button><span><b>الخراطيم والنسب</b><small>'+esc(nm(doseM))+'</small></span></div><div class="dbody"><label class="cprow"><span>عدد الإكسترودرات</span><select data-exn="'+doseM+'">'+extOpts(8,a.length)+'</select></label>'+a.map(function(n,i){var x="ABCDEFGH"[i],r="";for(var h=1;h<=n;h++)r+='<label><span>'+x+h+'</span><input type="text" dir="ltr" maxlength="12" placeholder="10/100%" data-dm="'+doseM+'" data-k="'+x+h+'" value="'+esc(doseOf(doseM,x+h,h,n))+'"></label>';return '<div class="cpgrp"><h4><i>'+x+'</i>إكسترودر '+x+'</h4><label class="cprow"><span>عدد الخراطيم</span><select data-exh="'+doseM+'" data-i="'+i+'">'+extOpts(12,n)+'</select></label><div class="dgrid">'+r+'</div></div>'}).join("")+'</div><div class="dfoot"><button type="button" data-dclose="1">تم</button></div></div>'
 }
 function doseRedraw(){var b=$("cpdose");if(!b)return;b.innerHTML=doseHtml();b.classList.toggle("hide",doseM<0)}
-$("setf").addEventListener("click",function(e){var o=e.target.closest("[data-dopen]"),c=e.target.closest("[data-dclose]");if(o){doseM=+o.getAttribute("data-dopen");doseRedraw()}else if(c||e.target.id==="cpdose"){doseM=-1;doseRedraw()}});
+$("setf").addEventListener("click",function(e){var o=e.target.closest("[data-dopen]"),c=e.target.closest("[data-dclose]");if(o){doseM=+o.getAttribute("data-dopen");doseRedraw()}else if(c){doseM=-1;doseRedraw();$("cpms").innerHTML=machRows()}});
 document.getElementById("setf").addEventListener("change",function(e){var t=e.target;
   if(t.getAttribute("data-dm")!==null){var dm=t.getAttribute("data-dm"),d=doseAll(dm);d[t.getAttribute("data-k")]=t.value.trim();try{localStorage.setItem("film_dose_"+dm,JSON.stringify(d))}catch(x){}return}
   var n=t.getAttribute("data-exn"),h=t.getAttribute("data-exh");
@@ -4827,6 +4827,30 @@ html body #rp .kp4 b{color:#fff}
 </style>
 <script src="export.js"></script>
 <script src="status.js"></script>
+<style>/* machines tab */
+html body #setf #cpms{gap:10px;padding:10px 0 84px}
+html body #setf .mcard{margin:0 0 10px;border:1px solid #dbe5e4;border-radius:14px;background:#fff;overflow:hidden}
+html body #setf .mtop{display:flex;align-items:center;gap:8px;padding:10px}
+html body #setf .mno{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#0f766e;color:#fff;font-size:1rem}
+html body #setf .mtop input{flex:1;min-width:0;width:auto;height:40px;min-height:40px;margin:0;text-align:start;padding:0 12px;font-size:1rem}
+html body #setf .mtop .cpdel{flex:none;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:10px;background:#fef2f2;color:#dc2626}
+html body #setf .mopen{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:0;padding:8px 14px;border:0;border-top:1px solid #e8efee;border-radius:0;background:#f6faf9;color:#0f766e;text-align:start}
+html body #setf .mopen strong{display:block;font-size:.95rem}html body #setf .mopen small{display:block;color:#64748b;font-size:.78rem;font-weight:600}
+html body #setf #cpdose{padding:0;background:#f3f6f6;overflow:hidden}html body #setf #cpdose.hide{display:none}
+html body.kbon #setf #cpdose{padding:0;bottom:var(--kbh)}
+html body #setf .dzbox{display:flex;flex-direction:column;height:100%;max-width:none;padding:0;border-radius:0;background:transparent}
+html body #setf .dhead{justify-content:flex-start;gap:10px;margin:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:#0f766e;color:#fff}
+html body #setf .dhead button{width:40px;height:40px;margin:0;background:rgba(255,255,255,.15);color:#fff}
+html body #setf .dhead b,html body #setf .dhead small{display:block;line-height:1.4}html body #setf .dhead small{font-size:.8rem;opacity:.85}
+html body #setf .dbody{flex:1;overflow-y:auto;padding:12px;width:100%;max-width:560px;margin:0 auto;box-sizing:border-box}
+html body #setf .dbody>.cprow{background:#fff;border:1px solid #dbe5e4;border-radius:14px;padding:8px 12px;margin:0 0 10px}
+html body #setf .dbody .cpgrp{background:#fff;padding:0 12px 8px;overflow:visible}
+html body #setf .dbody .cpgrp h4{display:flex;align-items:center;gap:8px;margin:0 -12px 4px;padding:10px 12px}
+html body #setf .dbody h4 i{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#e0f2ef;color:#0f766e;font-style:normal}
+html body #setf .dgrid label span{min-width:30px;color:#0f766e}
+html body #setf .dfoot{padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px);background:#fff;border-top:1px solid #dbe5e4}
+html body #setf .dfoot button{display:block;width:100%;max-width:536px;height:46px;margin:0 auto;border:0;border-radius:12px;background:#0f766e;color:#fff;font-size:1rem}
+</style>
 <script src="chat.js"></script>
 <style id="lsm-fix">
 html body #lsm#lsm#lsm{left:8px;right:auto;width:min(250px,calc(100vw - 16px));padding:6px;border:1px solid #e2e8f0;border-radius:18px;background:#fff;box-shadow:0 14px 36px rgba(15,23,42,.2);gap:0}
