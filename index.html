@@ -707,7 +707,7 @@ function ordById(id){return ORD.filter(function(o){return o.id===id})[0]}
 function syncO(){M.forEach(function(S){if(!S)return;var o=ordById(S.oid);if(o)o.done=Math.max(0,o.done+(S.wt-(S.cred||0)));S.cred=S.wt})}
 function fillOrd(v){$("f_ord").innerHTML='<option value="">اختار أمر التشغيل</option>'+ORD.filter(function(o){return !o.del&&(!(o.m>=0)||o.m===(cur>>1))}).map(function(o){return '<option value="'+o.id+'">'+esc(o.name)+'</option>'}).join("");$("f_ord").value=ordById(v)?v:""}
 var oOpen={};
-function drawOrd(){var h=ORD.filter(function(o){return !o.del}).map(function(o){var left=o.req-o.done,pc=Math.min(100,o.done/o.req*100)||0,op=!!oOpen[o.id];return '<div class="ocard ofold'+(op?' open':'')+(left>0?'':' full')+'" data-o="'+o.id+'"><div class="ohrow"><button type="button" class="ohd" aria-expanded="'+op+'"><span class="oico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><circle cx="11" cy="11" r="2.5"/><path d="M11 19h10"/></svg></span><b class="omc">'+(o.m>=0?esc(nm(o.m)):"-")+'</b><span class="oname"><i class="fas fa-clipboard-list"></i><strong>'+esc(o.name)+'</strong></span><em>'+(left>0?'':'<i class="fas fa-check"></i> ')+Math.floor(pc)+'%</em><i class="fas fa-chevron-down ochv"></i></button><button type="button" class="omat" data-id="'+o.id+'"><i class="fas fa-boxes"></i> الخامات</button></div><div class="obd"><div class="otop"><b style="display:none">'+esc(o.name)+'</b><button type="button" class="oedit" data-id="'+o.id+'" aria-label="تعديل"><i class="fas fa-pen"></i></button><button class="odel" data-id="'+o.id+'" aria-label="حذف"><i class="fas fa-trash-alt"></i></button></div>'+(o.by?'<small>أضافه: '+esc(o.by)+'</small>':'')+'<div class="ostats"><div>المطلوب<b>'+f1(o.req)+'</b></div><div>اللي حصل<b>'+f1(o.done)+'</b></div><div>'+(left>0?"الباقي<b>"+f1(left):"الحالة<b class=ok>اكتمل")+'</b></div></div></div></div>'}).join("")||'<div class="empty">لسه مفيش أوامر تشغيل</div>';if($("olist")._h!==h){$("olist").innerHTML=h;$("olist")._h=h}}
+function drawOrd(){var h=ORD.filter(function(o){return !o.del}).map(function(o){var left=o.req-o.done,pc=Math.min(100,o.done/o.req*100)||0,op=!!oOpen[o.id];return '<div class="ocard ofold'+(op?' open':'')+(left>0?'':' full')+'" data-o="'+o.id+'"><div class="ohrow"><button type="button" class="ohd" aria-expanded="'+op+'"><span class="oico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><circle cx="11" cy="11" r="2.5"/><path d="M11 19h10"/></svg></span><b class="omc">'+(o.m>=0?esc(nm(o.m)):"-")+'</b><span class="oname"><i class="fas fa-clipboard-list"></i><strong>'+esc(o.name)+'</strong></span><em>'+(left>0?'':'<i class="fas fa-check"></i> ')+Math.floor(pc)+'%</em></button><button type="button" class="omat" data-id="'+o.id+'"><i class="fas fa-boxes"></i> الخامات</button></div><div class="obd"><div class="otop"><b style="display:none">'+esc(o.name)+'</b><button type="button" class="oedit" data-id="'+o.id+'" aria-label="تعديل"><i class="fas fa-pen"></i></button><button class="odel" data-id="'+o.id+'" aria-label="حذف"><i class="fas fa-trash-alt"></i></button></div>'+(o.by?'<small>أضافه: '+esc(o.by)+'</small>':'')+'<div class="ostats"><div>المطلوب<b>'+f1(o.req)+'</b></div><div>اللي حصل<b>'+f1(o.done)+'</b></div><div>'+(left>0?"الباقي<b>"+f1(left):"الحالة<b class=ok>اكتمل")+'</b></div></div></div></div>'}).join("")||'<div class="empty">لسه مفيش أوامر تشغيل</div>';if($("olist")._h!==h){$("olist").innerHTML=h;$("olist")._h=h}}
 $("ordbtn").onclick=function(){$("om_m").innerHTML=MS().map(function(i){return '<option value="'+i+'">'+esc(nm(i))+'</option>'}).join("");$("oerr").textContent="";drawOrd();$("om").classList.remove("hide")};
 $("omx").onclick=function(){$("om").classList.add("hide")};
 $("om").onclick=function(e){if(e.target===$("om"))$("om").classList.add("hide")};
@@ -4932,26 +4932,24 @@ html body #lsm#lsm#lsm button span{margin:0;flex:1}
 html body #om #olist .ofold{padding:0!important;overflow:hidden;background:#fff}
 html body #om #olist .ofold .ohrow{display:flex;align-items:center;gap:6px;padding:10px}
 html body #om #olist .ofold .ohd{flex:1;min-width:0;display:flex;align-items:center;gap:8px;margin:0;padding:0;height:auto;border:0;background:none;box-shadow:none;color:#0f172a;font-family:inherit;text-align:start;white-space:nowrap;cursor:pointer}
-html body #om #olist .ofold .oico{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--tint,#eef9f7);color:var(--ac,#0f766e)}
+html body #om #olist .ofold .oico{flex:none;display:grid;place-items:center;color:var(--ac,#0f766e)}
 html body #om #olist .ofold .ohd strong{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:1rem}
 html body #om #olist .ofold .ohd small{flex:none;color:#475569;font-size:.78rem;font-weight:700}
 html body #om #olist .ofold .ohd small i{color:var(--ac,#0f766e)}
-html body #om #olist .ofold .ohd em{flex:none;font-style:normal;font-weight:800;font-size:.82rem;color:#16a34a}
-html body #om #olist .ofold .ohrow>.omat{flex:none;width:auto;min-width:0;height:38px;min-height:38px;margin:0;padding:0 2px;display:flex;align-items:center;gap:5px;border:0;background:none;box-shadow:none;color:var(--ac,#0f766e);font:inherit;font-size:.82rem;font-weight:700;white-space:nowrap}
+html body #om #olist .ofold .ohd em{flex:none;font-style:normal;font-weight:800;font-size:.76rem;color:#16a34a}
+html body #om #olist .ofold .ohrow>.omat{flex:none;width:auto;min-width:0;height:38px;min-height:38px;margin:0;padding:0 2px;display:flex;align-items:center;gap:5px;border:0;background:none;box-shadow:none;color:var(--ac,#0f766e);font:inherit;font-size:.76rem;font-weight:700;white-space:nowrap}
 html body #om #olist .ofold.full .ohd em{color:#dc2626}
-html body #om #olist .ofold.open .ochv{transform:rotate(180deg)}
 html body #om #olist .ofold .obd{display:none;padding:10px 12px 12px;border-top:1px solid #e2e8f0}
-html body #om #olist .ofold .oico svg{width:21px;height:21px}
-html body #om #olist .ofold .ohd .omc{flex:none;font-size:1rem;font-weight:700}
-html body #om #olist .ofold .ohd .oname{min-width:0;display:flex;align-items:center;gap:4px;font-size:.82rem;color:#111827}
+html body #om #olist .ofold .oico svg{width:19px;height:19px}
+html body #om #olist .ofold .ohd .omc{flex:none;font-size:.85rem;font-weight:700}
+html body #om #olist .ofold .ohd .oname{min-width:0;display:flex;align-items:center;gap:4px;font-size:.75rem;color:#111827}
 html body #om #olist .ofold .ohd .oname i{flex:none;color:var(--secondary,#0f766e)}
-html body #om #olist .ofold .ohd .oname strong{font-size:.9rem}
-html body #om #olist .ofold .ohd .ochv{flex:none;margin-inline-start:auto;font-size:.7rem;color:#94a3b8}
+html body #om #olist .ofold .ohd .oname strong{font-size:.82rem}
 html body #om #olist .ofold.open .obd{display:flex;flex-direction:column;gap:10px}
 html body #om #olist .ofold .obd>small{order:2;font-size:.72rem;color:#64748b}
 html body #om #olist .ofold .obd .ostats{order:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;padding:0;border:0;background:none}
-html body #om #olist .ofold .obd .ostats>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:58px;margin:0;padding:6px 2px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;font-size:.75rem;font-weight:700;line-height:1.4;color:#64748b;text-align:center}
-html body #om #olist .ofold .obd .ostats>div>b{display:block;margin:0;font-size:1rem;line-height:1.4;color:#0f172a;white-space:nowrap}
+html body #om #olist .ofold .obd .ostats>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:58px;margin:0;padding:6px 2px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;font-size:.7rem;font-weight:700;line-height:1.4;color:#64748b;text-align:center}
+html body #om #olist .ofold .obd .ostats>div>b{display:block;margin:0;font-size:.9rem;line-height:1.4;color:#0f172a;white-space:nowrap}
 html body #om #olist .ofold .obd .ostats>div>b.ok{color:#16a34a}
 html body #om #olist .ofold .obd .otop{order:3;display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0;padding:8px 0 0;border:0;border-top:1px dashed var(--line);background:none}
 html body #om #olist .ofold .obd .otop>.igopen,html body #om #olist .ofold .obd .otop>.odel{width:36px;height:36px;min-width:36px;min-height:36px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:10px}
