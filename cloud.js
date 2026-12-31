@@ -57,13 +57,24 @@
         '<b style="margin-top:-6px;font-size:24px;font-weight:800;line-height:1.4">' + ((window.CFG && CFG.app) || "كراوية باك").replace(/[<>&]/g, "") + '</b>' +
         '<b style="margin-top:36px;font-size:21px;font-weight:700;line-height:1.5">' + (title || "غير متصل بالسيرفر") + '</b>' +
         '<span style="max-width:290px;font-size:15px;line-height:1.9;opacity:.85">راجع النت، هنرجع تلقائي أول ما الاتصال يرجع</span>' +
-        '<button type="button" onclick="location.reload()" style="display:flex;align-items:center;justify-content:center;gap:10px;min-width:200px;height:52px;margin-top:22px;padding:0 26px;border:0;border-radius:99px;background:#fff;color:#0f766e;font:800 16px Cairo,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.18)">' +
+        '<button type="button" onclick="kpRetry(this)" style="display:flex;align-items:center;justify-content:center;gap:10px;min-width:200px;height:52px;margin-top:22px;padding:0 26px;border:0;border-radius:99px;background:#fff;color:#0f766e;font:800 16px Cairo,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.18)">' +
         '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>حاول تاني</button>';
       if (document.activeElement) document.activeElement.blur();
     }
     document.body ? run() : addEventListener("DOMContentLoaded", run);
   }
   window.kpOffline = offline;
+  // retry: never reload over unsaved changes (that is what raised the browser's confirm box); save them first
+  window.kpRetry = function (b) {
+    var dirty = false;
+    try { dirty = Object.keys(pending).length > 0; } catch (e) {}
+    if (!dirty) return location.reload();
+    b.disabled = true; b.style.opacity = ".6";
+    var again = function () { b.disabled = false; b.style.opacity = "1"; };
+    flush().then(function (ok) {
+      if (ok && !Object.keys(pending).length) location.reload(); else again();
+    }, again);
+  };
   function login(msg) {
     screen("<b>" + (msg || "تسجيل الدخول") + '</b><input id="sbm" type="email" placeholder="الإيميل" dir="ltr"><input id="sbp" type="password" placeholder="كلمة السر" dir="ltr"><button id="sbb">دخول</button><b id="sbe" role="alert"></b>');
     document.addEventListener("click", function (e) {
