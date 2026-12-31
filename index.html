@@ -706,12 +706,13 @@ var OK="#dtopen,#dt .fb,#dt .fk,.csw button,film_orders_v1",ORD=[];
 function ordById(id){return ORD.filter(function(o){return o.id===id})[0]}
 function syncO(){M.forEach(function(S){if(!S)return;var o=ordById(S.oid);if(o)o.done=Math.max(0,o.done+(S.wt-(S.cred||0)));S.cred=S.wt})}
 function fillOrd(v){$("f_ord").innerHTML='<option value="">اختار أمر التشغيل</option>'+ORD.filter(function(o){return !o.del&&(!(o.m>=0)||o.m===(cur>>1))}).map(function(o){return '<option value="'+o.id+'">'+esc(o.name)+'</option>'}).join("");$("f_ord").value=ordById(v)?v:""}
-function drawOrd(){var h=ORD.filter(function(o){return !o.del}).map(function(o){var left=o.req-o.done,pc=Math.min(100,o.done/o.req*100);return '<div class="ocard"><div class="otop"><div><b>'+esc(o.name)+'</b><span class="chip"><i class="fas fa-industry"></i> '+(o.m>=0?esc(nm(o.m)):"-")+'</span></div><button type="button" class="omat" data-id="'+o.id+'"><i class="fas fa-boxes"></i> الخامات</button><button class="odel" data-id="'+o.id+'" aria-label="حذف"><i class="fas fa-trash-alt"></i></button></div>'+(o.by?'<small>أضافه: '+esc(o.by)+'</small>':'')+'<div class="ostats"><div>المطلوب<b>'+f1(o.req)+'</b></div><div>اللي حصل<b>'+f1(o.done)+'</b></div><div>'+(left>0?"الباقي<b>"+f1(left):"الحالة<b class=ok>اكتمل")+'</b></div></div><div class="obar"><i style="width:'+pc+'%"></i></div></div>'}).join("")||'<div class="empty">لسه مفيش أوامر تشغيل</div>';if($("olist")._h!==h){$("olist").innerHTML=h;$("olist")._h=h}}
+var oOpen={};
+function drawOrd(){var h=ORD.filter(function(o){return !o.del}).map(function(o){var left=o.req-o.done,pc=Math.min(100,o.done/o.req*100)||0,op=!!oOpen[o.id];return '<div class="ocard ofold'+(op?' open':'')+(left>0?'':' full')+'" data-o="'+o.id+'"><button type="button" class="ohd" aria-expanded="'+op+'"><span class="opc" style="--p:'+pc+'%"><em>'+Math.floor(pc)+'%</em></span><span class="ohn"><small><i class="fas fa-industry"></i> '+(o.m>=0?esc(nm(o.m)):"-")+'</small><strong>'+esc(o.name)+'</strong></span><i class="fas fa-chevron-down"></i></button><div class="obd"><div class="otop"><b style="display:none">'+esc(o.name)+'</b><button type="button" class="omat" data-id="'+o.id+'"><i class="fas fa-boxes"></i> الخامات</button><button class="odel" data-id="'+o.id+'" aria-label="حذف"><i class="fas fa-trash-alt"></i></button></div>'+(o.by?'<small>أضافه: '+esc(o.by)+'</small>':'')+'<div class="ostats"><div>المطلوب<b>'+f1(o.req)+'</b></div><div>اللي حصل<b>'+f1(o.done)+'</b></div><div>'+(left>0?"الباقي<b>"+f1(left):"الحالة<b class=ok>اكتمل")+'</b></div></div></div></div>'}).join("")||'<div class="empty">لسه مفيش أوامر تشغيل</div>';if($("olist")._h!==h){$("olist").innerHTML=h;$("olist")._h=h}}
 $("ordbtn").onclick=function(){$("om_m").innerHTML=MS().map(function(i){return '<option value="'+i+'">'+esc(nm(i))+'</option>'}).join("");$("oerr").textContent="";drawOrd();$("om").classList.remove("hide")};
 $("omx").onclick=function(){$("om").classList.add("hide")};
 $("om").onclick=function(e){if(e.target===$("om"))$("om").classList.add("hide")};
 $("oadd").onclick=function(){var n=$("on").value.trim(),q=parseFloat($("oq").value);if(!n||!(q>0)){$("oerr").textContent="اكتب اسم الأمر والوزن المطلوب";return}ORD.push({id:"o"+Date.now(),name:n,m:+$("om_m").value,req:q,done:0});$("on").value=$("oq").value=$("oerr").textContent="";save();drawOrd();if(!$("setup").classList.contains("hide"))fillOrd($("f_ord").value)};
-$("olist").onclick=function(e){var b=e.target.closest("button");if(!b)return;var id=b.getAttribute("data-id");if(b.classList.contains("omat")){matM=id;$("om").classList.add("hide");go("mat");return}if(!b.classList.contains("odel"))return;if(M.some(function(S){return act(S)&&S.oid===id})){$("oerr").textContent="مينفعش تحذف أمر شغال عليه ماكينة، وقفها الأول";var bm=MS().filter(function(i){return [M[i*2],M[i*2+1]].some(function(S){return act(S)&&S.oid===id})}).map(nm).join("، ");toast("محاولة حذف أمر التشغيل: "+((ordById(id)||{}).name||"")+" وهو شغال على "+bm,"warn");return}askOrd(function(fromLog){var o=ordById(id);o.del=true;if(fromLog)o.gone=true;save();drawOrd()})};
+$("olist").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.classList.contains("ohd")){var c=b.parentNode,op=c.classList.toggle("open");oOpen[c.getAttribute("data-o")]=op;b.setAttribute("aria-expanded",op);return}var id=b.getAttribute("data-id");if(b.classList.contains("omat")){matM=id;$("om").classList.add("hide");go("mat");return}if(!b.classList.contains("odel"))return;if(M.some(function(S){return act(S)&&S.oid===id})){$("oerr").textContent="مينفعش تحذف أمر شغال عليه ماكينة، وقفها الأول";var bm=MS().filter(function(i){return [M[i*2],M[i*2+1]].some(function(S){return act(S)&&S.oid===id})}).map(nm).join("، ");toast("محاولة حذف أمر التشغيل: "+((ordById(id)||{}).name||"")+" وهو شغال على "+bm,"warn");return}askOrd(function(fromLog){var o=ordById(id);o.del=true;if(fromLog)o.gone=true;save();drawOrd()})};
 /* floating notifications: compare state with the last snapshot */
 var NS;
 function toast(msg,type){
@@ -1037,7 +1038,7 @@ function machRedraw(){machSave();save();buildCards();drawHome();$("cpms").innerH
 var PG=[["film_notes","الإشعارات"],["film_prod_hist","سجل الإنتاج"],["film_scrap_hist","سجل الاسكراب"],["kplog","سجل الدخول والنشاط"],["chat","رسائل المحادثات",1],["files","صور وملفات المحادثات",1]],pgFiles=null;
 function pgAdmin(){try{return sessionStorage.getItem("kprole")==="admin"}catch(e){return false}}
 function pgHtml(){setTimeout(pgLoad,0);var q=qCfg();function o(v,c,t){return '<option value="'+v+'"'+(v===c?" selected":"")+'>'+t+'</option>'}
-  return '<div class="pgbox">'+(pgAdmin()?'<div class="qbox"><strong id="qtext">جاري حساب المساحة…</strong><div class="qbar"><i id="qfill"></i></div><label class="cprow"><span>مساحة الخطة</span><select id="qmax">'+o(500,q.max,"٥٠٠ ميجا (مجاني)")+o(8192,q.max,"٨ جيجا (Pro)")+'</select></label><label class="cprow"><span>ذكّرني عند</span><select id="qwarn">'+[50,70,80,90].map(function(n){return o(n,q.warn,n+"%")}).join("")+o(0,q.warn,"من غير تذكير")+'</select></label></div>':'')+'<label class="cprow"><span>امسح الأقدم من</span><select id="pgage"><option value="w">أسبوع</option><option value="1">شهر</option><option value="3">٣ شهور</option><option value="6" selected>٦ شهور</option><option value="12">سنة</option><option value="days">عدد أيام أحدده</option><option value="date">قبل تاريخ أختاره</option><option value="0">كل البيانات</option></select></label><label class="cprow" id="pgnrow" hidden><span>امسح الأقدم من كام يوم</span><input type="number" id="pgdays" min="1" step="1" inputmode="numeric" placeholder="عدد الأيام"></label><p id="pgwhen" hidden></p><label class="cprow" id="pgdrow" hidden><span>امسح اللي قبل يوم</span><input type="date" id="pgdate"></label>'+PG.filter(function(p){return !p[2]||pgAdmin()}).map(function(p){return '<label class="pgrow"><input type="checkbox" data-pg="'+p[0]+'"><span><strong>'+p[1]+'</strong><small data-pgn="'+p[0]+'">…</small></span></label>'}).join("")+'<p>المسح نهائي. احفظ نسخة احتياطية من قسم البيانات الأول، وهي مش بتشمل المحادثات ومرفقاتها.</p><button type="button" class="cpbtn red" data-a="purge" disabled>مسح المحدد</button></div>'}
+  return '<div class="pgbox">'+(pgAdmin()?'<div class="qbox"><strong id="qtext">جاري حساب المساحة…</strong><div class="qbar"><i id="qfill"></i></div><label class="cprow"><span>مساحة الخطة</span><select id="qmax">'+o(500,q.max,"٥٠٠ ميجا (مجاني)")+o(8192,q.max,"٨ جيجا (Pro)")+'</select></label><label class="cprow"><span>ذكّرني عند</span><select id="qwarn">'+[50,70,80,90].map(function(n){return o(n,q.warn,n+"%")}).join("")+o(0,q.warn,"من غير تذكير")+'</select></label></div>':'')+'<label class="cprow"><span>امسح الأقدم من كام يوم</span><input type="number" id="pgdays" min="1" step="1" inputmode="numeric" placeholder="عدد الأيام"></label><p id="pgwhen"></p>'+PG.filter(function(p){return !p[2]||pgAdmin()}).map(function(p){return '<label class="pgrow"><input type="checkbox" data-pg="'+p[0]+'"><span><strong>'+p[1]+'</strong><small data-pgn="'+p[0]+'">…</small></span></label>'}).join("")+'<p>المسح نهائي. احفظ نسخة احتياطية من قسم البيانات الأول، وهي مش بتشمل المحادثات ومرفقاتها.</p><button type="button" class="cpbtn red" data-a="purge" disabled>مسح المحدد</button></div>'}
 /* storage reminder (admin) */
 var qLater=false;
 function qCfg(){var c;try{c=JSON.parse(localStorage.getItem("kpquota"))}catch(e){}return {max:c&&c.max||500,warn:c&&c.warn!=null?c.warn:80}}
@@ -1052,7 +1053,7 @@ function qCheck(){if(!pgAdmin()||!window.kvUsage)return;
     bar.querySelector("span").textContent=text},
   function(){var el=$("qtext");if(el)el.textContent="المساحة مش ظاهرة: شغّل ملف usage.sql مرة واحدة، وراجع النت"})}
 setTimeout(qCheck,4000);setInterval(qCheck,1800000);
-function pgCut(){var el=$("pgage"),v=el?el.value:"6";if(v==="date"){var p=$("pgdate").value;return p?new Date(p+"T00:00:00").getTime():0}var d=new Date();if(v==="w"||v==="days"){var n=v==="w"?7:Math.floor(+$("pgdays").value);if(!(n>0))return 0;d.setDate(d.getDate()-n);return d.getTime()}var m=+v;if(!m)return Infinity;d.setMonth(d.getMonth()-m);return d.getTime()}
+function pgCut(){var el=$("pgdays"),n=el?Math.floor(+el.value):0;if(!(n>0))return 0;var d=new Date();d.setDate(d.getDate()-n);return d.getTime()||0}
 function pgRead(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return []}}
 /* what stays and what goes for one data set; records with no date are kept */
 function pgSplit(id,cut){var r={total:0,n:0,write:[]};
@@ -1062,21 +1063,22 @@ function pgSplit(id,cut){var r={total:0,n:0,write:[]};
   return r}
 function pgOld(cut){return (pgFiles||[]).filter(function(i){return +i.slice(i.lastIndexOf("-")+1)<cut})}
 function pgCount(){var cut=pgCut(),any=false;
-  var w=$("pgwhen");if(w){w.hidden=$("pgage").value!=="days"||!cut;if(!w.hidden)w.textContent="هيتمسح اللي قبل "+new Date(cut).toLocaleString("ar-EG",{day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"})}
+  var w=$("pgwhen");if(w)w.textContent=cut?"هيتمسح اللي قبل "+new Date(cut).toLocaleString("ar-EG",{day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"}):"اكتب عدد الأيام الأول"
   PG.forEach(function(p){var out=document.querySelector('[data-pgn="'+p[0]+'"]');if(!out)return;var box=document.querySelector('[data-pg="'+p[0]+'"]'),n,total;
     if(p[0]==="files"){if(!pgFiles){out.textContent=pgFiles===false?"تعذر الاتصال بالسيرفر":"جاري الحساب…";box.disabled=true;return}n=pgOld(cut).length;total=pgFiles.length}else{var r=pgSplit(p[0],cut);n=r.n;total=r.total}
-    out.textContent="هيتمسح "+n.toLocaleString("ar-EG")+" من "+total.toLocaleString("ar-EG");box.disabled=!n;box.parentNode.classList.toggle("off",!n);if(!n)box.checked=false;if(box.checked)any=true});
+    out.textContent="هيتمسح "+n.toLocaleString("ar-EG")+" من "+total.toLocaleString("ar-EG");box.disabled=false;box.parentNode.classList.toggle("off",!n);if(n&&box.checked)any=true});
   var b=document.querySelector('[data-a="purge"]');if(b)b.disabled=!any}
 function pgLoad(){pgCount();qCheck();if(!pgAdmin()||!window.kvFile)return;kvFile.list().then(function(a){pgFiles=a;pgCount()},function(){pgFiles=false;pgCount()})}
 function pgRun(){var cut=pgCut(),ids=[].map.call(document.querySelectorAll("[data-pg]:checked"),function(c){return c.getAttribute("data-pg")});
   if(!ids.length)return;
   askDel("متأكد من مسح البيانات المحددة؟",function(){
-    var files=ids.indexOf("files")>=0?pgOld(cut):[];
+    var files=ids.indexOf("files")>=0?pgOld(cut):[],btn=document.querySelector('[data-a="purge"]');if(btn)btn.disabled=true;
     function step(a){return a.length?kvFile.del(a.slice(0,50)).then(function(){return step(a.slice(50))}):Promise.resolve()}
-    step(files).then(function(){cpReload(function(set){ids.forEach(function(id){if(id!=="files")pgSplit(id,cut).write.forEach(function(w){set(w[0],w[1])})})})},
-      function(){$("cperr").textContent="المسح ما كملش، راجع النت وجرّب تاني"})})}
+    ids.forEach(function(id){if(id!=="files")pgSplit(id,cut).write.forEach(function(w){localStorage.setItem(w[0],w[1])})});
+    (window.kvFlush?kvFlush():Promise.resolve()).then(function(){return step(files)}).then(function(){cpReload(function(){})},
+      function(){$("cperr").textContent="المسح ما كملش، راجع النت وجرّب تاني";pgLoad()})})}
 $("setf").addEventListener("change",function(e){var id=e.target.id;if(id==="qmax"||id==="qwarn"){localStorage.setItem("kpquota",JSON.stringify({max:+$("qmax").value,warn:+$("qwarn").value}));qLater=false;qCheck();return}
-  if(id==="pgage"){$("pgdrow").hidden=e.target.value!=="date";$("pgnrow").hidden=e.target.value!=="days"}if(id==="pgage"||id==="pgdate"||e.target.hasAttribute("data-pg"))pgCount()});
+  if(e.target.hasAttribute("data-pg"))pgCount()});
 $("setf").addEventListener("click",function(e){if(e.target.closest('[data-a="purge"]'))pgRun()});
 $("setf").addEventListener("input",function(e){if(e.target.id==="pgdays")pgCount()});
 function cpKeys(){return Object.keys(localStorage).filter(function(k){return /^(film_|kpst|kbst|kblang)/.test(k)})}
@@ -4924,5 +4926,20 @@ html body #lsm#lsm#lsm button i{display:grid;place-items:center;flex:none;width:
 html body #lsm#lsm#lsm button span{margin:0;flex:1}
 </style>
 <style id="white-cards">html body #cards#cards .mgroup,html body #cards#cards .card{background:#fff!important}</style>
+<style>
+html body #om #olist .ofold{padding:0!important;overflow:hidden;background:#fff}
+html body #om #olist .ofold .ohd{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:10px 12px;border:0;border-radius:0;background:none;box-shadow:none;color:#0f172a;text-align:start;font-family:inherit;cursor:pointer;height:auto}
+html body #om #olist .ofold .opc{--c:#16a34a;flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) var(--p),#e2e8f0 0)}
+html body #om #olist .ofold.full .opc{--c:#dc2626}
+html body #om #olist .ofold .opc em{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.78rem;color:var(--c)}
+html body #om #olist .ofold .ohn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+html body #om #olist .ofold .ohn small{color:#64748b;font-size:.75rem}
+html body #om #olist .ofold .ohn strong{font-size:1rem}
+html body #om #olist .ofold .ohd>i{color:#94a3b8}
+html body #om #olist .ofold.open .ohd>i{transform:rotate(180deg)}
+html body #om #olist .ofold .obd{display:none;padding:10px 12px 12px;border-top:1px solid #e2e8f0}
+html body #om #olist .ofold.open .obd{display:block}
+html body #om #olist .ofold .otop{justify-content:flex-end;gap:6px}
+</style>
 </body>
 </html>
