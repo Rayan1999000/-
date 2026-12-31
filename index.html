@@ -2730,6 +2730,8 @@ function make(pw){var t=rnd(12),h=pw;for(var i=0;i<1000;i++)h=sha(t+h+pw);return
 function check(rec,pw){if(!rec.s)return rec.h===hash(pw);var h=pw;for(var i=0;i<1000;i++)h=sha(rec.s+h+pw);return h===rec.h}
 function users(){var u=null;try{u=JSON.parse(localStorage.getItem("kpusers"))}catch(e){}if(!u||!u.admin)u={admin:{p:[]}};if(u.admin.def!==2){u.admin.def=2;u.admin.login="admin";u.admin.h=hash("1");delete u.admin.s;delete u.admin.mc}
   Object.keys(u).forEach(function(n){var x=u[n];if(!x.v){if(x.p.indexOf("run")>=0)x.p=x.p.concat("rec","fix","mat");x.v=2}if(n!=="admin"&&!(x.v>=3)){x.p=(x.p.length===Object.keys(PERMS).length?ROLES["مدير"]:ROLES["مشرف وردية"]).slice();x.v=3}});return u}
+function idOf(u,l){return Object.keys(u).filter(function(k){return (u[k].login||k)===l})[0]||""}
+function newId(u,l){var k=l,i=2;while(Object.prototype.hasOwnProperty.call(u,k)||k==="guest")k=l+"~"+i++;return k}
 function saveUsers(u){try{rawSet.call(localStorage,"kpusers",JSON.stringify(u));return true}catch(e){return false}}
 function can(p){if(role==="admin")return true;var u=users();return Object.prototype.hasOwnProperty.call(u,role)&&u[role].p.indexOf(p)>=0}
 function viewOnly(){return !!role&&!["run","rec","fix","mat","ord","set"].some(can)}
@@ -2813,7 +2815,7 @@ function login(){
   $("afg").onclick=recover;
   $("ago").onclick=function(){
     if(locked())return;
-    var n=$("au").value.trim().toLowerCase(),pw=$("ap").value,u=users();n=n===u.admin.login?"admin":n==="admin"?"":n;
+    var n=$("au").value.trim().toLowerCase(),pw=$("ap").value,u=users();n=idOf(u,n);
     if(!has(u,n)||!check(u[n],pw)){fail("اسم المستخدم أو كلمة المرور غلط");return}
     if(u[n].off){err("الحساب لسه متفعّلش أو موقوف، كلم مدير النظام");return}
     if(!u[n].s){var m=make(pw);u[n].s=m.s;u[n].h=m.h;saveUsers(u)}
@@ -2828,16 +2830,16 @@ function register(){
     var u=users(),nm=$("rn").value.trim(),n=$("ru").value.trim().toLowerCase(),a=$("r1").value;
     if(!nm){err("اكتب اسمك");return}
     if(!/^[^\s]{3,20}$/.test(n)||n==="guest"||n==="__proto__"){err("اسم المستخدم من ٣ لـ ٢٠ حرف من غير مسافات");return}
-    if(has(u,n)||n===u.admin.login){err("اسم المستخدم ده موجود");return}
+    if(idOf(u,n)){err("اسم المستخدم ده موجود");return}
     if(Object.keys(u).some(function(k){return (u[k].name||(k==="admin"?"مدير النظام":k))===nm})){err("الاسم ده لحساب تاني، ميّزه");return}
     if(a.length<6||a!==$("r2").value){err("٦ خانات على الأقل، والكلمتين لازم يتطابقوا");return}
-    var m=make(a);u[n]={name:nm,s:m.s,h:m.h,v:3,off:1,p:ROLES["فني إنتاج"].slice()};
+    var m=make(a);u[newId(u,n)]={login:n,name:nm,s:m.s,h:m.h,v:3,off:1,p:ROLES["فني إنتاج"].slice()};
     if(!saveUsers(u)){err("تعذر الحفظ");return}
     login();err("الحساب اتعمل. كلم المدير يفعّله وبعدين ادخل");
   };
 }
 function password(n,first){
-  screen(first?(n==="admin"?"تأمين حساب المدير":"اختار كلمة مرور خاصة بيك"):"تغيير كلمة المرور",n==="admin"?"اسم المستخدم: "+esc2(users().admin.login):n,(first?"":field("pw0","كلمة المرور الحالية",1))+field("pw1","كلمة المرور الجديدة (٦ خانات على الأقل)",1)+field("pw2","تأكيد كلمة المرور",1)+'<button type="submit" class="m" id="pgo">حفظ</button>'+(first?"":'<button type="button" id="pno">إلغاء</button>'));
+  screen(first?(n==="admin"?"تأمين حساب المدير":"اختار كلمة مرور خاصة بيك"):"تغيير كلمة المرور","اسم المستخدم: "+esc2(users()[n].login||n),(first?"":field("pw0","كلمة المرور الحالية",1))+field("pw1","كلمة المرور الجديدة (٦ خانات على الأقل)",1)+field("pw2","تأكيد كلمة المرور",1)+'<button type="submit" class="m" id="pgo">حفظ</button>'+(first?"":'<button type="button" id="pno">إلغاء</button>'));
   if(!first)$("pno").onclick=account;
   $("pgo").onclick=function(){
     var u=users(),a=$("pw1").value;
@@ -2946,8 +2948,10 @@ function manage(){
   if(role!=="admin")return;
   var d=box("usr"),word="",keys=Object.keys(PERMS),ed=null,A=window.kpAcl;
   /* t=العنوان p=الصلاحية v=عناصر الإظهار lv=ثلاث درجات ng=لا تظهر للزائر */
-  var UI=[["الماكينة",[{t:"تشغيل وإيقاف",p:"run",v:["stop","data","time"],lv:1},{t:"تسجيل الإنتاج والاسكراب",p:"rec",v:["good","cut","scrap","other"],lv:1},{t:"تعديل وحذف السجلات",p:"fix",v:["edit","del"],lv:1}]],
-  ["الصفحات",[{t:"أوامر التشغيل",p:"ord",v:["ord"],gt:"اسم الأمر على الماكينة"},{t:"الخامات",p:"mat",v:["mat"],lv:1},{t:"سجل الإنتاج",v:["log"]},{t:"الاسكراب",v:["scr"]},{t:"الإجماليات",v:["totals"]},{t:"سجل التوقفات",v:["stops"]},{t:"التقارير",v:["rep","exp"]},{t:"الحاسبة",v:["calc"],ng:1},{t:"الإشعارات",v:["ntf"]},{t:"البحث",v:["srch"]}]],
+  var UI=[["الماكينة",[{t:"تشغيل وإيقاف",p:"run",v:["stop","data","time"]},{t:"تسجيل الإنتاج والاسكراب",p:"rec",v:["good","cut","scrap","other"]},{t:"تعديل وحذف السجلات",p:"fix",v:["edit","del"]}]],
+  ["أوامر التشغيل والخامات",[{t:"أوامر التشغيل",p:"ord",v:["ord"],gt:"اسم الأمر على الماكينة"},{t:"الخامات",p:"mat",v:["mat"]}]],
+  ["السجلات والتقارير",[{t:"سجل الإنتاج",v:["log"]},{t:"الاسكراب",v:["scr"]},{t:"الإجماليات",v:["totals"]},{t:"سجل التوقفات",v:["stops"]},{t:"التقارير",v:["rep","exp"]}]],
+  ["أدوات",[{t:"الحاسبة",v:["calc"],ng:1},{t:"الإشعارات",v:["ntf"]},{t:"البحث",v:["srch"]}]],
   ["الإدارة",[{t:"لوحة التحكم",p:"set"},{t:"النسخ والاسترجاع والمسح",p:"data"}]]];
   var GUEST=[["يشوف كل حاجة",[]],["الماكينات بس",["ntf","ord","log","scr","calc","mat","srch","stops","rep","exp","totals"]]];
   function q(x){return d.querySelector(x)}
@@ -2960,7 +2964,7 @@ function manage(){
 
   var flt="";
   var fr="",fs="";
-  function login(n,u){return n==="guest"?"—":n==="admin"?u[n].login:n}
+  function login(n,u){return n==="guest"?"—":u[n].login||n}
   function item(n,u){var x=u[n]||{};
     return '<tr'+(x.off?' class="off"':"")+'><td>'+b("open",n,esc2(name(n,u)),"um-link")+'<small>'+(n==="guest"?"من غير حساب":esc2(seen(n,u)))+'</small></td><td><bdi>'+esc2(login(n,u))+'</bdi></td><td>'+esc2(job(n,x))+'</td><td><em>'+(x.off?"موقوف":"شغال")+'</em></td></tr>'}
   function rows(){var u=users();
@@ -2976,13 +2980,14 @@ function manage(){
 
   function snap(){return JSON.stringify([ed.p.slice().sort(),Object.keys(ed.v).sort().map(function(k){return k+ed.v[k]}),ed.name,ed.login,ed.pw])}
   function open(n){var u=users(),x=u[n]||{};
-    ed={n:n,guest:n==="guest",admin:n==="admin",isNew:!n,tab:n&&n!=="admin"?"perm":"info",
-      p:(n?(x.p||[]):ROLES["فني إنتاج"]).slice(),v:n&&n!=="admin"?A.get(n):{},name:x.name||"",login:n==="admin"?x.login:n,pw:""};
+    ed={n:n,guest:n==="guest",admin:n==="admin",isNew:!n,tab:"info",
+      p:(n?(x.p||[]):ROLES["فني إنتاج"]).slice(),v:n&&n!=="admin"?A.get(n):{},name:x.name||"",login:x.login||n,pw:""};
+    ed.login0=ed.login;ed.sec={};
     if(ed.isNew){var c=Object.keys(u).length+1;while(has(u,"user"+c))c++;ed.login="user"+c;ed.pw=rnd(8)}
     ed.was=snap();
     var two=!ed.guest&&!ed.isNew;
     d.innerHTML='<div class="ac-ed" role="dialog" aria-modal="true"><div class="ac-card"><header>'+b("close","","✕","ac-x")+'<div><b></b><small></small></div></header>'+
-      (two?'<nav>'+(ed.admin?"":b("tab","perm","الصلاحيات"))+b("tab","info","بيانات الحساب")+b("tab","act","النشاط")+'</nav>':"")+
+      (two?'<nav>'+b("tab","info","الحساب")+(ed.admin?"":b("tab","perm","الصلاحيات"))+'</nav>':"")+
       '<section></section><footer><p id="ue" role="alert"></p><div>'+b("save","",ed.isNew?"إنشاء الحساب":"حفظ","ac-main")+b("close","","إلغاء")+'</div></footer></div></div>';
     q(".ac-x").setAttribute("aria-label","إغلاق");
     paintEd()}
@@ -2993,20 +2998,18 @@ function manage(){
   function all(r){return !!r.v&&r.v.every(function(k){return ed.v[k]==="hide"})}
   function level(r){
     if(all(r))return 0;
-    if(r.p&&!ed.guest){var has=ed.p.indexOf(r.p)>=0;return r.lv?(has?2:1):(has?1:0)}
-    return !r.lv&&r.v.some(function(k){return ed.v[k]==="lock"})?0:1}
+    if(r.p&&!ed.guest&&ed.p.indexOf(r.p)>=0)return 2;
+    if(r.p&&!r.v)return 0;
+    return !r.p&&r.v.some(function(k){return ed.v[k]==="lock"})?0:1}
   function perm(k,on){ed.p=ed.p.filter(function(z){return z!==k&&!(k==="set"&&!on&&z==="data")});if(on){ed.p.push(k);if(k==="data"&&ed.p.indexOf("set")<0)ed.p.push("set")}}
   function setLevel(r,n){var v=r.v||[],real=r.p&&!ed.guest;
-    if(real)perm(r.p,r.lv?n===2:n>0);
+    if(real)perm(r.p,n===2);
     if(n===0)v.forEach(function(k){ed.v[k]="hide"});
     else v.forEach(function(k){delete ed.v[k]})}
   function rowHtml(r,i){
-    var lv=level(r),three=r.lv&&!ed.guest,title=ed.guest&&r.gt||r.t,nm='<b>'+title+'</b>';
-    var h='<div class="ac-line"><span class="ac-name">'+nm+'</span>';
-    if(three)h+='<div class="ac-seg">'+["مخفي","يشوف","يتحكم"].map(function(t,n){return '<button type="button" data-u="lv" data-n="'+i+'" data-l="'+n+'" aria-pressed="'+(lv===n)+'">'+t+'</button>'}).join("")+'</div>';
-    else h+='<button type="button" role="switch" class="ac-sw" data-u="sw" data-n="'+i+'" aria-checked="'+(lv>0)+'" aria-label="'+title+'"></button>';
-    h+='</div>';
-    return h}
+    var lv=level(r),title=ed.guest&&r.gt||r.t;
+    var o=[[0,"مخفي"]];if(r.v)o.push([1,"عرض"]);if(r.p&&!ed.guest)o.push([2,"استخدام"]);
+    return '<div class="ac-line"><span class="ac-name"><b>'+title+'</b></span><div class="ac-seg">'+o.map(function(x){return '<button type="button" data-u="lv" data-n="'+i+'" data-l="'+x[0]+'" aria-pressed="'+(lv===x[0])+'">'+x[1]+'</button>'}).join("")+'</div></div>'}
   var FLAT=[];UI.forEach(function(g){FLAT=FLAT.concat(g[1])});
   function permsHtml(){
     if(ed.guest)return '<div class="ac-card"><div class="ac-line"><span class="ac-name"><b>يشوف الكروت من بره فقط</b></span></div></div>';
@@ -3015,15 +3018,17 @@ function manage(){
     else h+=Object.keys(ROLES).map(function(k){return '<button type="button" data-u="pre" data-n="'+k+'" aria-pressed="'+(none&&roleOf(ed.p)===k)+'">'+k+'</button>'}).join("");
     h+='</div>';
     UI.forEach(function(g){var list=g[1].filter(function(r){return ed.guest?r.v&&!r.ng:true});if(!list.length)return;
-      h+='<h4>'+g[0]+'</h4><div class="ac-card">'+list.map(function(r){return rowHtml(r,FLAT.indexOf(r))}).join("")+'</div>'});
+      var on=list.filter(function(r){return level(r)>0}).length;
+      h+='<details class="ac-sec" data-sec="'+g[0]+'"'+(ed.sec[g[0]]?" open":"")+'><summary>'+g[0]+'<small>'+num(on)+' من '+num(list.length)+'</small></summary><div class="ac-card">'+list.map(function(r){return rowHtml(r,FLAT.indexOf(r))}).join("")+'</div></details>'});
     return h}
   function infoHtml(){
     var x=!ed.isNew&&users()[ed.n];
-    var h='<label for="um">اسم الموظف</label><input data-nk id="um" maxlength="30"><label for="un">اسم المستخدم (للدخول)</label><input data-nk id="un" dir="ltr" autocapitalize="none"'+(x&&!ed.admin?" readonly":"")+'>';
+    var h='<label for="um">اسم الموظف</label><input data-nk id="um" maxlength="30"><label for="un">اسم المستخدم (للدخول)</label><input data-nk id="un" dir="ltr" autocapitalize="none"'+'>';
     if(!ed.admin)h+='<label for="uw">'+(x?"كلمة مرور جديدة (سيبها فاضية لو مش هتغيرها)":"كلمة المرور (٦ خانات على الأقل)")+'</label><input data-nk type="password" id="uw" dir="ltr" autocomplete="new-password"><p>الموظف هيتطلب منه يغيرها أول ما يدخل.</p>';
     if(!ed.admin)h+='<div class="ac-acts">'+b("gen","",ic("magic")+" كلمة مرور تلقائية")+b("see","",ic("eye")+" إظهار / إخفاء")+'</div>';
-    if(ed.admin)h+='<div class="ac-acts">'+b("code","",ic("key")+" رمز استرداد جديد")+'</div><p id="accode">لو نسيت كلمة المرور مش هترجع من غيره.</p>';
+    if(ed.admin)h+='<div class="ac-acts">'+b("mypw","",ic("lock")+" تغيير كلمة المرور")+b("code","",ic("key")+" رمز استرداد جديد")+'</div><p id="accode">لو نسيت كلمة المرور مش هترجع من غيره.</p>';
     if(x&&!ed.admin)h+='<div class="ac-acts">'+b("toggle","",ic(x.off?"play":"pause")+(x.off?" تشغيل الحساب":" إيقاف الحساب"))+b("del","",ic("trash-alt")+" حذف الحساب","ac-dng")+'</div>';
+    if(x)h+='<details class="ac-sec"><summary>النشاط</summary>'+actHtml()+'</details>';
     return h}
   function actHtml(){
     var me=name(ed.n,users()),l=logs().filter(function(e){return e.u===me}).reverse().slice(0,50);
@@ -3035,7 +3040,8 @@ function manage(){
       '<details class="nu-more"'+(ed.more?" open":"")+'><summary>تخصيص الصلاحيات (اختياري)</summary>'+permsHtml().replace(/<div class="ac-pre">.*?<\/div>/,"")+'</details>'}
   function paintEd(top){
     var s=q(".ac-ed section"),y=top?0:s.scrollTop;
-    s.innerHTML=ed.isNew?newHtml():ed.tab==="info"?infoHtml():ed.tab==="act"?actHtml():permsHtml();s.scrollTop=y;
+    s.innerHTML=ed.isNew?newHtml():ed.tab==="info"?infoHtml():permsHtml();s.scrollTop=y;
+    [].forEach.call(s.querySelectorAll("[data-sec]"),function(x){x.ontoggle=function(){ed.sec[x.dataset.sec]=x.open}});
     var m=s.querySelector(".nu-more");if(m)m.ontoggle=function(){ed.more=m.open};
     [].forEach.call(d.querySelectorAll('[data-u="tab"]'),function(t){t.setAttribute("aria-pressed",t.dataset.n===ed.tab)});
     if(ed.tab==="info"||ed.isNew)[["um","name"],["un","login"],["uw","pw"]].forEach(function(f){var e=q("#"+f[0]);if(!e)return;e.value=ed[f[1]]||"";e.oninput=function(){ed[f[1]]=this.value;head()}});
@@ -3044,18 +3050,18 @@ function manage(){
     var u=users(),n=ed.n,login=String(ed.login||"").trim().toLowerCase(),nm=ed.name.trim(),w=ed.pw;
     function no(t,tab){if(tab&&ed.tab!==tab){ed.tab=tab;paintEd(true)}q("#ue").textContent=t}
     if(ed.guest){A.put("guest",ed.v);logIt("تعديل صلاحيات الزائر");list();return}
-    if((ed.isNew||ed.admin)&&!/^[^\s]{3,20}$/.test(login))return no("اسم المستخدم من ٣ لـ ٢٠ حرف من غير مسافات","info");
-    if(ed.isNew){n=login;if(n==="guest"||n==="__proto__")return no("اختار اسم مستخدم تاني","info");
-      if(has(u,n)||n===u.admin.login)return no("اسم المستخدم ده موجود","info")}
-    if(ed.admin&&(login==="guest"||login==="__proto__"||(login!=="admin"&&has(u,login))))return no("اختار اسم مستخدم تاني","info");
+    if((ed.isNew||ed.admin||login!==ed.login0)&&!/^[^\s]{3,20}$/.test(login))return no("اسم المستخدم من ٣ لـ ٢٠ حرف من غير مسافات","info");
+    if(login==="guest"||login==="__proto__")return no("اختار اسم مستخدم تاني","info");
+    var other=idOf(u,login);if(other&&other!==n)return no("اسم المستخدم ده موجود","info");
+    if(ed.isNew)n=newId(u,login);
     if(!nm&&!ed.admin)return no("اكتب اسم الموظف","info");
     if(nm&&Object.keys(u).some(function(k){return k!==n&&name(k,u)===nm}))return no("الاسم ده لحساب تاني، ميّزه عشان السجل ما يتلخبطش","info");
     if(!ed.admin&&((ed.isNew&&!w)||(w&&w.length<6)))return no("كلمة المرور ٦ خانات على الأقل","info");
-    if(w&&w.toLowerCase()===n)return no("كلمة المرور ماينفعش تبقى زي اسم المستخدم","info");
+    if(w&&w.toLowerCase()===login)return no("كلمة المرور ماينفعش تبقى زي اسم المستخدم","info");
     var x=ed.isNew?{}:u[n];
     if(w){var m=make(w);x.s=m.s;x.h=m.h;x.mc=1}
     delete x.pin;x.v=3;x.name=nm;
-    if(ed.admin){x.login=login;x.p=[]}else x.p=ed.p.slice();
+    x.login=login;x.p=ed.admin?[]:ed.p.slice();
     u[n]=x;if(!saveUsers(u))return no("تعذر الحفظ، المساحة ممتلئة");
     if(!ed.admin)A.put(n,ed.v);
     logIt((ed.isNew?"إضافة حساب: ":"تعديل حساب: ")+n);apply();list()}
@@ -3067,6 +3073,7 @@ function manage(){
     else if(a==="save")save();
     else if(a==="gen"){ed.pw=rnd(8);var w=q("#uw");w.type="text";w.value=ed.pw;head()}
     else if(a==="see"){var w2=q("#uw");w2.type=w2.type==="password"?"text":"password"}
+    else if(a==="mypw")pwPop();
     else if(a==="tab"){ed.tab=n;paintEd(true)}
     else if(a==="code"){var c=rnd(10);u.admin.r=make(c);if(saveUsers(u)){logIt("رمز استرداد جديد");q("#accode").innerHTML="اكتبه في مكان آمن، مش هيظهر تاني: <output>"+c+"</output>"}}
     else if(a==="toggle"){u[ed.n].off=!u[ed.n].off;saveUsers(u);logIt((u[ed.n].off?"إيقاف حساب: ":"تشغيل حساب: ")+ed.n);paintEd()}
@@ -3147,7 +3154,7 @@ function index(){
   jread("film_scrap_hist").forEach(function(h){(h.log||[]).forEach(function(e){scrap(e,h.u)})});
   jread("film_notes").forEach(function(x){if(x&&x.m)add("إشعار",x.m,when(x.t),function(){$("ntbtn").click();var p=$("ntp");if(p){p.value="all";p.dispatchEvent(new Event("change",{bubbles:true}))}setq("ntq",x.m)})});
   if(role==="admin"){
-    var U=users();Object.keys(U).forEach(function(u){var name=u==="admin"?(U[u].name||"مدير النظام"):(U[u].name||u);add("مستخدم",name,u,function(){window.cpUsers()})});
+    var U=users();Object.keys(U).forEach(function(u){var name=u==="admin"?(U[u].name||"مدير النظام"):(U[u].name||u);add("مستخدم",name,U[u].login||u,function(){window.cpUsers()})});
     logs().reverse().forEach(function(x){add("سجل العمليات",x.a,x.u+" · "+when(x.t),function(){window.kpLog()})});
   }
   return L;
@@ -3183,7 +3190,7 @@ $("kpacc").onclick=function(){
   if(!am.classList.contains("hide")){amShow(false);return}
   var g=role==="guest",type=g?"زائر (مشاهدة فقط)":role==="admin"?"مدير":roleOf((users()[role]||{p:[]}).p);
   function row(m,i,t,c){return '<button type="button" role="menuitem" data-m="'+m+'" class="'+(c||"")+'"><span>'+ic(i)+'</span><em>'+t+'</em>'+'</button>'}
-  am.innerHTML='<div class="h"><i></i><div><b>'+esc2(who())+'</b>'+(g?"":'<small dir="ltr">'+esc2(role)+'</small>')+'<span class="tag">'+type+'</span></div></div><div class="b">'+(g?row("in","sign-in-alt","تسجيل الدخول"):row("set","cog","الإعدادات")+row("pw","key","تغيير كلمة المرور")+row("out","sign-out-alt","تسجيل الخروج","dng"))+'</div>';
+  am.innerHTML='<div class="h"><i></i><div><b>'+esc2(who())+'</b>'+(g?"":'<small dir="ltr">'+esc2((users()[role]||{}).login||role)+'</small>')+'<span class="tag">'+type+'</span></div></div><div class="b">'+(g?row("in","sign-in-alt","تسجيل الدخول"):row("set","cog","الإعدادات")+row("pw","key","تغيير كلمة المرور")+row("out","sign-out-alt","تسجيل الخروج","dng"))+'</div>';
   paint(am.querySelector(".h>i"),who());
   var r=this.getBoundingClientRect();am.style.top=r.bottom+8+"px";am.style.right=Math.max(8,document.documentElement.clientWidth-r.right)+"px";amShow(true);
 };
@@ -4906,6 +4913,11 @@ html body #setf #cpdose .dhead{flex:none;padding:10px 12px}
 html body #setf #cpdose .dbody{flex:1 1 auto;min-height:0;overscroll-behavior:contain}
 html body #setf #cpdose .dfoot{flex:none;padding:10px 12px}
 </style>
+<style>html body #usr .ac-sec{margin:0 0 8px;padding:0;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+html body #usr .ac-sec>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:0 12px;font-weight:800;color:var(--ac,#0f766e);cursor:pointer}
+html body #usr .ac-sec>summary small{margin-inline-start:auto;color:#64748b;font-weight:600}
+html body #usr .ac-sec>summary::after{content:"‹";font-size:1.3rem}html body #usr .ac-sec[open]>summary::after{transform:rotate(-90deg)}
+html body #usr .ac-sec>.ac-card{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}</style>
 <style>html body #setf .pgbox{display:flex;flex-direction:column;gap:8px;padding-bottom:70px}
 html body #setf .pgrow{display:flex;align-items:center;gap:12px;margin:0;padding:10px 12px;border:1px solid #dbe5e4;border-radius:12px;background:#fff;cursor:pointer}
 html body #setf .pgrow input{flex:none;-webkit-appearance:auto;appearance:auto;width:22px;height:22px;min-height:0;padding:0;accent-color:#0f766e}
