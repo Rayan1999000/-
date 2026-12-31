@@ -1037,7 +1037,7 @@ function machRedraw(){machSave();save();buildCards();drawHome();$("cpms").innerH
 var PG=[["film_notes","الإشعارات"],["film_prod_hist","سجل الإنتاج"],["film_scrap_hist","سجل الاسكراب"],["kplog","سجل الدخول والنشاط"],["chat","رسائل المحادثات",1],["files","صور وملفات المحادثات",1]],pgFiles=null;
 function pgAdmin(){try{return sessionStorage.getItem("kprole")==="admin"}catch(e){return false}}
 function pgHtml(){setTimeout(pgLoad,0);var q=qCfg();function o(v,c,t){return '<option value="'+v+'"'+(v===c?" selected":"")+'>'+t+'</option>'}
-  return '<div class="pgbox">'+(pgAdmin()?'<div class="qbox"><strong id="qtext">جاري حساب المساحة…</strong><div class="qbar"><i id="qfill"></i></div><label class="cprow"><span>مساحة الخطة</span><select id="qmax">'+o(500,q.max,"٥٠٠ ميجا (مجاني)")+o(8192,q.max,"٨ جيجا (Pro)")+'</select></label><label class="cprow"><span>ذكّرني عند</span><select id="qwarn">'+[50,70,80,90].map(function(n){return o(n,q.warn,n+"%")}).join("")+o(0,q.warn,"من غير تذكير")+'</select></label></div>':'')+'<label class="cprow"><span>امسح الأقدم من</span><select id="pgage"><option value="1">شهر</option><option value="3">٣ شهور</option><option value="6" selected>٦ شهور</option><option value="12">سنة</option><option value="date">قبل تاريخ أختاره</option><option value="0">كل البيانات</option></select></label><label class="cprow" id="pgdrow" hidden><span>امسح اللي قبل يوم</span><input type="date" id="pgdate"></label>'+PG.filter(function(p){return !p[2]||pgAdmin()}).map(function(p){return '<label class="pgrow"><input type="checkbox" data-pg="'+p[0]+'"><span><strong>'+p[1]+'</strong><small data-pgn="'+p[0]+'">…</small></span></label>'}).join("")+'<p>المسح نهائي. احفظ نسخة احتياطية من قسم البيانات الأول، وهي مش بتشمل المحادثات ومرفقاتها.</p><button type="button" class="cpbtn red" data-a="purge" disabled>مسح المحدد</button></div>'}
+  return '<div class="pgbox">'+(pgAdmin()?'<div class="qbox"><strong id="qtext">جاري حساب المساحة…</strong><div class="qbar"><i id="qfill"></i></div><label class="cprow"><span>مساحة الخطة</span><select id="qmax">'+o(500,q.max,"٥٠٠ ميجا (مجاني)")+o(8192,q.max,"٨ جيجا (Pro)")+'</select></label><label class="cprow"><span>ذكّرني عند</span><select id="qwarn">'+[50,70,80,90].map(function(n){return o(n,q.warn,n+"%")}).join("")+o(0,q.warn,"من غير تذكير")+'</select></label></div>':'')+'<label class="cprow"><span>امسح الأقدم من</span><select id="pgage"><option value="w">أسبوع</option><option value="1">شهر</option><option value="3">٣ شهور</option><option value="6" selected>٦ شهور</option><option value="12">سنة</option><option value="days">عدد أيام أحدده</option><option value="date">قبل تاريخ أختاره</option><option value="0">كل البيانات</option></select></label><label class="cprow" id="pgnrow" hidden><span>امسح الأقدم من كام يوم</span><input type="number" id="pgdays" min="1" step="1" inputmode="numeric" placeholder="عدد الأيام"></label><p id="pgwhen" hidden></p><label class="cprow" id="pgdrow" hidden><span>امسح اللي قبل يوم</span><input type="date" id="pgdate"></label>'+PG.filter(function(p){return !p[2]||pgAdmin()}).map(function(p){return '<label class="pgrow"><input type="checkbox" data-pg="'+p[0]+'"><span><strong>'+p[1]+'</strong><small data-pgn="'+p[0]+'">…</small></span></label>'}).join("")+'<p>المسح نهائي. احفظ نسخة احتياطية من قسم البيانات الأول، وهي مش بتشمل المحادثات ومرفقاتها.</p><button type="button" class="cpbtn red" data-a="purge" disabled>مسح المحدد</button></div>'}
 /* storage reminder (admin) */
 var qLater=false;
 function qCfg(){var c;try{c=JSON.parse(localStorage.getItem("kpquota"))}catch(e){}return {max:c&&c.max||500,warn:c&&c.warn!=null?c.warn:80}}
@@ -1052,7 +1052,7 @@ function qCheck(){if(!pgAdmin()||!window.kvUsage)return;
     bar.querySelector("span").textContent=text},
   function(){var el=$("qtext");if(el)el.textContent="المساحة مش ظاهرة: شغّل ملف usage.sql مرة واحدة، وراجع النت"})}
 setTimeout(qCheck,4000);setInterval(qCheck,1800000);
-function pgCut(){var el=$("pgage"),v=el?el.value:"6";if(v==="date"){var p=$("pgdate").value;return p?new Date(p+"T00:00:00").getTime():0}var m=+v,d=new Date();if(!m)return Infinity;d.setMonth(d.getMonth()-m);return d.getTime()}
+function pgCut(){var el=$("pgage"),v=el?el.value:"6";if(v==="date"){var p=$("pgdate").value;return p?new Date(p+"T00:00:00").getTime():0}var d=new Date();if(v==="w"||v==="days"){var n=v==="w"?7:Math.floor(+$("pgdays").value);if(!(n>0))return 0;d.setDate(d.getDate()-n);return d.getTime()}var m=+v;if(!m)return Infinity;d.setMonth(d.getMonth()-m);return d.getTime()}
 function pgRead(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return []}}
 /* what stays and what goes for one data set; records with no date are kept */
 function pgSplit(id,cut){var r={total:0,n:0,write:[]};
@@ -1062,9 +1062,10 @@ function pgSplit(id,cut){var r={total:0,n:0,write:[]};
   return r}
 function pgOld(cut){return (pgFiles||[]).filter(function(i){return +i.slice(i.lastIndexOf("-")+1)<cut})}
 function pgCount(){var cut=pgCut(),any=false;
+  var w=$("pgwhen");if(w){w.hidden=$("pgage").value!=="days"||!cut;if(!w.hidden)w.textContent="هيتمسح اللي قبل "+new Date(cut).toLocaleString("ar-EG",{day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"})}
   PG.forEach(function(p){var out=document.querySelector('[data-pgn="'+p[0]+'"]');if(!out)return;var box=document.querySelector('[data-pg="'+p[0]+'"]'),n,total;
     if(p[0]==="files"){if(!pgFiles){out.textContent=pgFiles===false?"تعذر الاتصال بالسيرفر":"جاري الحساب…";box.disabled=true;return}n=pgOld(cut).length;total=pgFiles.length}else{var r=pgSplit(p[0],cut);n=r.n;total=r.total}
-    out.textContent="هيتمسح "+n.toLocaleString("ar-EG")+" من "+total.toLocaleString("ar-EG");box.disabled=!n;if(!n)box.checked=false;if(box.checked)any=true});
+    out.textContent="هيتمسح "+n.toLocaleString("ar-EG")+" من "+total.toLocaleString("ar-EG");box.disabled=!n;box.parentNode.classList.toggle("off",!n);if(!n)box.checked=false;if(box.checked)any=true});
   var b=document.querySelector('[data-a="purge"]');if(b)b.disabled=!any}
 function pgLoad(){pgCount();qCheck();if(!pgAdmin()||!window.kvFile)return;kvFile.list().then(function(a){pgFiles=a;pgCount()},function(){pgFiles=false;pgCount()})}
 function pgRun(){var cut=pgCut(),ids=[].map.call(document.querySelectorAll("[data-pg]:checked"),function(c){return c.getAttribute("data-pg")});
@@ -1075,8 +1076,9 @@ function pgRun(){var cut=pgCut(),ids=[].map.call(document.querySelectorAll("[dat
     step(files).then(function(){cpReload(function(set){ids.forEach(function(id){if(id!=="files")pgSplit(id,cut).write.forEach(function(w){set(w[0],w[1])})})})},
       function(){$("cperr").textContent="المسح ما كملش، راجع النت وجرّب تاني"})})}
 $("setf").addEventListener("change",function(e){var id=e.target.id;if(id==="qmax"||id==="qwarn"){localStorage.setItem("kpquota",JSON.stringify({max:+$("qmax").value,warn:+$("qwarn").value}));qLater=false;qCheck();return}
-  if(id==="pgage")$("pgdrow").hidden=e.target.value!=="date";if(id==="pgage"||id==="pgdate"||e.target.hasAttribute("data-pg"))pgCount()});
+  if(id==="pgage"){$("pgdrow").hidden=e.target.value!=="date";$("pgnrow").hidden=e.target.value!=="days"}if(id==="pgage"||id==="pgdate"||e.target.hasAttribute("data-pg"))pgCount()});
 $("setf").addEventListener("click",function(e){if(e.target.closest('[data-a="purge"]'))pgRun()});
+$("setf").addEventListener("input",function(e){if(e.target.id==="pgdays")pgCount()});
 function cpKeys(){return Object.keys(localStorage).filter(function(k){return /^(film_|kpst|kbst|kblang)/.test(k)})}
 function cpReload(write){var set=Storage.prototype.setItem;write(function(k,v){set.call(localStorage,k,v)});Storage.prototype.setItem=function(){};(window.kvFlush?kvFlush():Promise.resolve()).then(function(){location.reload()})}
 function cpSave(){try{localStorage.setItem("film_cfg",JSON.stringify(CFG))}catch(e){}applyCfg();setTitle(page)}
@@ -4908,7 +4910,8 @@ html body #setf #cpdose .dfoot{flex:none;padding:10px 12px}
 html body #setf .pgrow{display:flex;align-items:center;gap:12px;margin:0;padding:10px 12px;border:1px solid #dbe5e4;border-radius:12px;background:#fff;cursor:pointer}
 html body #setf .pgrow input{flex:none;-webkit-appearance:auto;appearance:auto;width:22px;height:22px;min-height:0;padding:0;accent-color:#0f766e}
 html body #setf .pgrow strong,html body #setf .pgrow small{display:block}html body #setf .pgrow small{color:#64748b;font-size:.8rem}
-html body #setf #pgdrow[hidden]{display:none}
+html body #setf #pgdrow[hidden],html body #setf #pgnrow[hidden]{display:none}
+html body #setf .pgrow.off{opacity:.45;cursor:default}
 html body #setf .qbox{padding:12px;border:1px solid #dbe5e4;border-radius:12px;background:#f6faf9}.qbox .qbar{height:10px;margin:8px 0;border-radius:99px;background:#dbe5e4;overflow:hidden}.qbox .qbar i{display:block;height:100%;width:0}
 body>#qbar{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:4200;max-width:440px;margin:0 auto;padding:14px;border-radius:16px;background:#b91c1c;color:#fff;direction:rtl;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}#qbar b,#qbar span{display:block}#qbar p{display:flex;gap:8px;margin:10px 0 0}html body #qbar button{flex:1;height:40px;border:0;border-radius:10px;background:#fff;color:#b91c1c;font-weight:800}html body #qbar button+button{background:rgba(255,255,255,.2);color:#fff}
 html body #setf .pgbox p{margin:4px 0;color:#64748b;font-size:.82rem}</style>
