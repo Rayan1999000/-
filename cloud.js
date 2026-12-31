@@ -65,11 +65,11 @@
   }
   window.kpOffline = offline;
   function login(msg) {
-    screen("<b>" + (msg || "تسجيل الدخول") + '</b><input id="sbm" type="email" placeholder="الإيميل" dir="ltr"><input id="sbp" type="password" placeholder="كلمة السر" dir="ltr"><button id="sbb">دخول</button>');
+    screen("<b>" + (msg || "تسجيل الدخول") + '</b><input id="sbm" type="email" placeholder="الإيميل" dir="ltr"><input id="sbp" type="password" placeholder="كلمة السر" dir="ltr"><button id="sbb">دخول</button><b id="sbe" role="alert"></b>');
     document.addEventListener("click", function (e) {
       if (e.target.id !== "sbb") return;
       try { auth("password", { email: document.getElementById("sbm").value.trim(), password: document.getElementById("sbp").value }); location.reload(); }
-      catch (err) { alert("فشل الدخول، راجع البيانات والنت"); }
+      catch (err) { document.getElementById("sbe").textContent = "فشل الدخول، راجع البيانات والنت"; }
     });
   }
 

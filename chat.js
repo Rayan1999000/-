@@ -94,12 +94,13 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
 #kchat .kctt{line-height:1.35}#kchat .kctt b{font-size:16px}#kchat #kcst{margin:0;font-size:11.5px;line-height:1.35}
 #kcav{display:flex;flex:none}#kchat header .kav{width:38px;height:38px;font-size:16px}#kchat header .kav u{width:9px;height:9px}
 #kchat,body.kbon #kchat{padding:calc(env(safe-area-inset-top,0px) + 24px) 12px calc(env(safe-area-inset-bottom,0px) + 24px)}body.kbon #kchat{padding-top:8px;padding-bottom:8px}
-#kchat .kcwin{width:min(440px,100%);height:min(680px,100%);border-radius:18px;border:1px solid rgba(15,23,42,.14);box-shadow:0 16px 44px rgba(15,23,42,.35)}
+#kchat .kcwin{width:min(440px,100%);height:min(680px,100%);border-radius:18px;border:0;box-shadow:0 16px 44px rgba(15,23,42,.35)}
 #kchat.max,body.kbon #kchat.max{padding:env(safe-area-inset-top,0px) 0 0}#kchat.max .kcwin{width:100%;height:100%;border:0;border-radius:0;translate:none!important}
 #kchat header button{width:32px;height:32px;font-size:18px}
 #kchat #kcge{padding:0;gap:0;background:#f4f7f7}.kcgb{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;padding:10px}#kchat #kcge .kcs{margin:0;border-radius:12px!important}
 #kcgm{background:#fff;border:1px solid #e1e8e7;border-radius:12px;min-height:0}#kchat #kcgm label{gap:10px;padding:7px 12px;cursor:pointer}#kcgm label span:nth-child(2){flex:1}#kcgm label:has(:checked){background:#e9f6f3}#kcgm .kav{width:34px;height:34px;font-size:15px}#kcgm .kav u{display:none}
 .kcgf{padding:10px;background:#fff;border-top:1px solid #e1e8e7}#kchat #kcgsave{width:100%;height:42px;border:0;border-radius:12px;background:#0f766e;color:#fff;font:700 15px Cairo,sans-serif}
+#kcask{position:absolute;inset:0;z-index:3;display:flex;align-items:flex-end;background:rgba(8,20,30,.55)}#kcask>div{width:100%;padding:20px 16px 16px;border-radius:18px 18px 0 0;background:#0f766e;color:#fff;text-align:center}#kcask b{display:block;font-size:18px}#kcask span{display:block;font-size:13px;opacity:.85}#kcask p{display:flex;gap:10px;margin:16px 0 0}#kchat #kcask button{flex:1;height:44px;border:0;border-radius:12px;font:700 15px Cairo,sans-serif}#kcyes{background:#b91c1c;color:#fff}#kcno{background:rgba(255,255,255,.18);color:#fff}
 @media (min-width:701px){#kchat .kcwin{width:min(820px,100%);height:min(640px,100%)}#kchat.max .kcwin{width:100%;height:100%}#kcback{display:none!important}}`;
   document.head.appendChild(css);
 
@@ -112,7 +113,7 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
     '<div class="kcside"><header><span class="kctt"><b>المحادثات</b></span><button type="button" id="kcfind" aria-label="بحث في المحادثات">' + LENS + '</button><button type="button" id="kcnew" aria-label="مجموعة جديدة" title="مجموعة جديدة">＋</button><button type="button" class="kcmax" aria-label="تكبير" title="تكبير">⛶</button><button type="button" id="kcx" aria-label="إغلاق">✕</button></header><input id="kcq" class="kcs" type="search" placeholder="ابحث عن اسم أو رسالة" hidden><div id="kclist"></div></div>' +
     '<div class="kcmain"><header id="kchd"><button type="button" id="kcback" aria-label="رجوع">→</button><span id="kcav"></span><span class="kctt"><b id="kct"></b><span id="kcst"></span></span><button type="button" id="kcfind2" aria-label="بحث في الرسائل">' + LENS + '</button><button type="button" id="kcedit" aria-label="تعديل المجموعة">⚙</button><button type="button" class="kcmax" aria-label="تكبير" title="تكبير">⛶</button><button type="button" id="kcx2" aria-label="إغلاق">✕</button></header><input id="kcq2" class="kcs" type="search" placeholder="ابحث في الرسائل" hidden><div id="kcmsgs"></div>' +
     '<div id="kcbar"><label id="kcadd" aria-label="إرفاق صورة أو ملف">📎<input id="kcf" type="file" hidden></label><input id="kcin" type="text" maxlength="500" placeholder="اكتب رسالة" autocomplete="off"><button type="button" id="kcsend" aria-label="إرسال">' + svg("M21 3L2 11l7 2.500L11.500 21z") + '</button></div></div>' +
-    '<div id="kcge" hidden><header><button type="button" id="kcgx" aria-label="رجوع">→</button><span class="kctt"><b id="kcgt"></b><span id="kcgc"></span></span><button type="button" id="kcgdel" aria-label="حذف المجموعة" title="حذف المجموعة">🗑</button></header><div class="kcgb"><input id="kcgn" class="kcs" type="text" maxlength="40" placeholder="اسم المجموعة"><input id="kcgq" class="kcs" type="search" placeholder="ابحث عن شخص"><div id="kcgm"></div></div><div class="kcgf"><button type="button" id="kcgsave">حفظ المجموعة</button></div></div></div>';
+    '<div id="kcge" hidden><header><button type="button" id="kcgx" aria-label="رجوع">→</button><span class="kctt"><b id="kcgt"></b><span id="kcgc"></span></span><button type="button" id="kcgdel" aria-label="حذف المجموعة" title="حذف المجموعة">🗑</button></header><div class="kcgb"><input id="kcgn" class="kcs" type="text" maxlength="40" placeholder="اسم المجموعة"><input id="kcgq" class="kcs" type="search" placeholder="ابحث عن شخص"><div id="kcgm"></div></div><div class="kcgf"><button type="button" id="kcgsave">حفظ المجموعة</button></div></div><div id="kcask" role="alertdialog" aria-label="حذف المجموعة" hidden><div><b>تحذف المجموعة دي؟</b><span>هتختفي من عند كل الأعضاء</span><p><button type="button" id="kcyes">حذف المجموعة</button><button type="button" id="kcno">إلغاء</button></p></div></div></div>';
   document.body.appendChild(btn); document.body.appendChild(box);
   var $ = function (i) { return document.getElementById(i); };
   var open = null, who = "", shown = null, editing = null;
@@ -125,7 +126,7 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
     badge.textContent = chats().reduce(function (a, n) { return a + unread(n); }, 0) || "";
     if (!box.hidden) draw();
   }
-  function reset() { open = shown = null; $("kcge").hidden = true; ["kcq", "kcq2"].forEach(function (i) { $(i).value = ""; $(i).hidden = true; }); }
+  function reset() { open = shown = null; $("kcge").hidden = true; $("kcask").hidden = true; ["kcq", "kcq2"].forEach(function (i) { $(i).value = ""; $(i).hidden = true; }); }
   function has(t, q) { return String(t).toLowerCase().indexOf(q) >= 0; }
   function text(m) { return m.f ? m.f.n : m.x; }
   function go(n) { open = n; $("kcq2").value = ""; $("kcq2").hidden = true; draw(); }
@@ -198,7 +199,11 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
     saveGroups(a.concat(g)); go(g.id);
   };
   $("kcgdel").onclick = function () {
-    if (!confirm("تحذف المجموعة دي؟")) return;
+    $("kcask").hidden = false;
+  };
+  $("kcno").onclick = function () { $("kcask").hidden = true; };
+  $("kcyes").onclick = function () {
+    $("kcask").hidden = true;
     saveGroups(get("kc:groups", []).filter(function (x) { return x.id !== editing; })); open = null; draw();
   };
   $("kcgx").onclick = function () { $("kcge").hidden = true; };
