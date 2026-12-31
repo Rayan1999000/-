@@ -1025,6 +1025,7 @@ function openSettings(){
     sec("sliders","عام",'<div class="cpgrp"><h4>التطبيق</h4><label class="cprow"><span>اسم التطبيق</span><input type="text" id="cpapp" maxlength="24" value="'+esc(CFG.app||"كراوية باك")+'"></label>'+iconRow()+'</div><div class="cpgrp"><h4>المظهر</h4>'+sel("size","حجم الخط",[["90","صغير"],["","عادي"],["110","كبير"]])+'</div><div class="cpgrp"><h4>الإنذار والتنبيهات</h4><div class="cprow wrow"><input type="hidden" id="cpw" value="'+WS/60+'"><div id="cpwheel" dir="ltr"></div></div>'+sw("snd","الصوت")+sw("vib","الاهتزاز")+sw("toast","الرسائل المنبثقة")+btn("test","تجربة الإنذار")+'</div><div class="cpgrp"><h4>اللي يظهر في الإشعارات</h4>'+NTC.map(function(c){return sw("nt_"+c[0],c[1])}).join("")+'</div>'+'<div class="cpgrp"><h4>لوحات المفاتيح</h4>'+sw("kb","لوحة الحروف")+sw("kp","لوحة الأرقام")+'</div>')+
     sec("industry","الماكينات",'<div id="cpms">'+machRows()+'</div><div id="cpdose"'+(doseM<0?' class="hide"':'')+'>'+doseHtml()+'</div>')+
     sec("database","البيانات",btn("backup","حفظ نسخة احتياطية")+'<label class="cpbtn">استرجاع نسخة<input type="file" id="cpfile" accept=".json,application/json" hidden></label>'+btn("del:film_notes,film_unread","مسح الإشعارات","red")+btn("del:film_prod_hist","مسح سجل الإنتاج","red")+btn("del:film_scrap_hist","مسح سجل الاسكراب","red")+btn("del:*","مسح كل بيانات التطبيق","red"))+
+    sec("broom","المسح",pgHtml())+
     '<div class="err" id="cperr"></div>';
 }
 function mark(q,b){[].forEach.call($("setf").querySelectorAll(q),function(x){x.classList.toggle("on",x===b)})}
@@ -1032,6 +1033,50 @@ function cpPrev(){var v=$("cpprev");v.className=CFG.img?"":"kmark";v.style.backg
 function machRows(){return MS().map(function(i,k){var x=extCfg(i),h=x.reduce(function(t,n){return t+n},0);return '<div class="mcard"><div class="mtop"><b class="mno">'+(k+1)+'</b><input type="text" class="cpnm" data-m="'+i+'" maxlength="30" aria-label="اسم الماكينة" value="'+esc(nm(i))+'"><button type="button" class="cpdel" data-a="mdel:'+i+'" aria-label="حذف الماكينة"><i class="fas fa-trash-alt"></i></button></div><button type="button" class="mopen" data-dopen="'+i+'"><span><strong>الخراطيم والنسب</strong><small>إكسترودر: '+x.length+'، خراطيم: '+h+'</small></span><i class="fas fa-chevron-left"></i></button></div>'}).join("")+'<button type="button" class="cpbtn" data-a="madd"><i class="fas fa-plus"></i>&nbsp;إضافة ماكينة</button><div class="err" id="cpmerr"></div>'}
 function machSave(){try{localStorage.setItem(NK,JSON.stringify(names));localStorage.setItem("film_mach_del",JSON.stringify(DEL))}catch(e){}}
 function machRedraw(){machSave();save();buildCards();drawHome();$("cpms").innerHTML=machRows();doseRedraw()}
+/* settings page: delete old data */
+var PG=[["film_notes","الإشعارات"],["film_prod_hist","سجل الإنتاج"],["film_scrap_hist","سجل الاسكراب"],["kplog","سجل الدخول والنشاط"],["chat","رسائل المحادثات",1],["files","صور وملفات المحادثات",1]],pgFiles=null;
+function pgAdmin(){try{return sessionStorage.getItem("kprole")==="admin"}catch(e){return false}}
+function pgHtml(){setTimeout(pgLoad,0);var q=qCfg();function o(v,c,t){return '<option value="'+v+'"'+(v===c?" selected":"")+'>'+t+'</option>'}
+  return '<div class="pgbox">'+(pgAdmin()?'<div class="qbox"><strong id="qtext">جاري حساب المساحة…</strong><div class="qbar"><i id="qfill"></i></div><label class="cprow"><span>مساحة الخطة</span><select id="qmax">'+o(500,q.max,"٥٠٠ ميجا (مجاني)")+o(8192,q.max,"٨ جيجا (Pro)")+'</select></label><label class="cprow"><span>ذكّرني عند</span><select id="qwarn">'+[50,70,80,90].map(function(n){return o(n,q.warn,n+"%")}).join("")+o(0,q.warn,"من غير تذكير")+'</select></label></div>':'')+'<label class="cprow"><span>امسح الأقدم من</span><select id="pgage"><option value="1">شهر</option><option value="3">٣ شهور</option><option value="6" selected>٦ شهور</option><option value="12">سنة</option><option value="date">قبل تاريخ أختاره</option><option value="0">كل البيانات</option></select></label><label class="cprow" id="pgdrow" hidden><span>امسح اللي قبل يوم</span><input type="date" id="pgdate"></label>'+PG.filter(function(p){return !p[2]||pgAdmin()}).map(function(p){return '<label class="pgrow"><input type="checkbox" data-pg="'+p[0]+'"><span><strong>'+p[1]+'</strong><small data-pgn="'+p[0]+'">…</small></span></label>'}).join("")+'<p>المسح نهائي. احفظ نسخة احتياطية من قسم البيانات الأول، وهي مش بتشمل المحادثات ومرفقاتها.</p><button type="button" class="cpbtn red" data-a="purge" disabled>مسح المحدد</button></div>'}
+/* storage reminder (admin) */
+var qLater=false;
+function qCfg(){var c;try{c=JSON.parse(localStorage.getItem("kpquota"))}catch(e){}return {max:c&&c.max||500,warn:c&&c.warn!=null?c.warn:80}}
+function qCheck(){if(!pgAdmin()||!window.kvUsage)return;
+  kvUsage().then(function(b){var q=qCfg(),mb=b/1048576,pct=Math.round(mb/q.max*100),text="مستخدم "+Math.round(mb).toLocaleString("ar-EG")+" من "+q.max.toLocaleString("ar-EG")+" ميجا ("+pct.toLocaleString("ar-EG")+"%)",over=q.warn&&pct>=q.warn,el=$("qtext"),bar=$("qbar");
+    if(el){el.textContent=text;$("qfill").style.width=Math.min(100,pct)+"%";$("qfill").style.background=over?"#dc2626":"#0f766e"}
+    if(!over){if(bar)bar.remove();return}
+    var today=new Date().toDateString();if(!jget(NTK,[]).some(function(x){return String(x.m).indexOf("المساحة قربت تخلص")===0&&new Date(x.t).toDateString()===today}))addNote("المساحة قربت تخلص: "+text+". امسح من الإعدادات ثم المسح","")
+    if(qLater)return;
+    if(!bar){bar=document.body.appendChild(document.createElement("div"));bar.id="qbar";bar.setAttribute("role","alert");bar.innerHTML='<b>المساحة قربت تخلص</b><span></span><p><button type="button" data-q="go">مسح بيانات قديمة</button><button type="button" data-q="later">بعدين</button></p>';
+      bar.onclick=function(e){var a=e.target.getAttribute("data-q");if(!a)return;qLater=true;bar.remove();if(a==="go"){openSettings();setTimeout(function(){var t=[].filter.call(document.querySelectorAll("#cptabs button,#cptabs [role=tab],#setf summary"),function(x){return x.textContent.trim()==="المسح"})[0];if(t)t.click()},100)}}}
+    bar.querySelector("span").textContent=text},
+  function(){var el=$("qtext");if(el)el.textContent="المساحة مش ظاهرة: شغّل ملف usage.sql مرة واحدة، وراجع النت"})}
+setTimeout(qCheck,4000);setInterval(qCheck,1800000);
+function pgCut(){var el=$("pgage"),v=el?el.value:"6";if(v==="date"){var p=$("pgdate").value;return p?new Date(p+"T00:00:00").getTime():0}var m=+v,d=new Date();if(!m)return Infinity;d.setMonth(d.getMonth()-m);return d.getTime()}
+function pgRead(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return []}}
+/* what stays and what goes for one data set; records with no date are kept */
+function pgSplit(id,cut){var r={total:0,n:0,write:[]};
+  (id==="chat"?Object.keys(localStorage).filter(function(k){return /^kc:/.test(k)&&k!=="kc:groups"}):[id]).forEach(function(k){
+    var a=pgRead(k),keep=a.filter(function(x){var t=x.t;if(k==="film_scrap_hist"){t=0;(x.log||[]).forEach(function(e){t=Math.max(t,+e.t||0)})}return !(t&&t<cut)});
+    r.total+=a.length;r.n+=a.length-keep.length;if(keep.length<a.length)r.write.push([k,JSON.stringify(keep)])});
+  return r}
+function pgOld(cut){return (pgFiles||[]).filter(function(i){return +i.slice(i.lastIndexOf("-")+1)<cut})}
+function pgCount(){var cut=pgCut(),any=false;
+  PG.forEach(function(p){var out=document.querySelector('[data-pgn="'+p[0]+'"]');if(!out)return;var box=document.querySelector('[data-pg="'+p[0]+'"]'),n,total;
+    if(p[0]==="files"){if(!pgFiles){out.textContent=pgFiles===false?"تعذر الاتصال بالسيرفر":"جاري الحساب…";box.disabled=true;return}n=pgOld(cut).length;total=pgFiles.length}else{var r=pgSplit(p[0],cut);n=r.n;total=r.total}
+    out.textContent="هيتمسح "+n.toLocaleString("ar-EG")+" من "+total.toLocaleString("ar-EG");box.disabled=!n;if(!n)box.checked=false;if(box.checked)any=true});
+  var b=document.querySelector('[data-a="purge"]');if(b)b.disabled=!any}
+function pgLoad(){pgCount();qCheck();if(!pgAdmin()||!window.kvFile)return;kvFile.list().then(function(a){pgFiles=a;pgCount()},function(){pgFiles=false;pgCount()})}
+function pgRun(){var cut=pgCut(),ids=[].map.call(document.querySelectorAll("[data-pg]:checked"),function(c){return c.getAttribute("data-pg")});
+  if(!ids.length)return;
+  askDel("متأكد من مسح البيانات المحددة؟",function(){
+    var files=ids.indexOf("files")>=0?pgOld(cut):[];
+    function step(a){return a.length?kvFile.del(a.slice(0,50)).then(function(){return step(a.slice(50))}):Promise.resolve()}
+    step(files).then(function(){cpReload(function(set){ids.forEach(function(id){if(id!=="files")pgSplit(id,cut).write.forEach(function(w){set(w[0],w[1])})})})},
+      function(){$("cperr").textContent="المسح ما كملش، راجع النت وجرّب تاني"})})}
+$("setf").addEventListener("change",function(e){var id=e.target.id;if(id==="qmax"||id==="qwarn"){localStorage.setItem("kpquota",JSON.stringify({max:+$("qmax").value,warn:+$("qwarn").value}));qLater=false;qCheck();return}
+  if(id==="pgage")$("pgdrow").hidden=e.target.value!=="date";if(id==="pgage"||id==="pgdate"||e.target.hasAttribute("data-pg"))pgCount()});
+$("setf").addEventListener("click",function(e){if(e.target.closest('[data-a="purge"]'))pgRun()});
 function cpKeys(){return Object.keys(localStorage).filter(function(k){return /^(film_|kpst|kbst|kblang)/.test(k)})}
 function cpReload(write){var set=Storage.prototype.setItem;write(function(k,v){set.call(localStorage,k,v)});Storage.prototype.setItem=function(){};(window.kvFlush?kvFlush():Promise.resolve()).then(function(){location.reload()})}
 function cpSave(){try{localStorage.setItem("film_cfg",JSON.stringify(CFG))}catch(e){}applyCfg();setTitle(page)}
@@ -2701,7 +2746,7 @@ function allowed(e){
   if(/^(md|om|pick|sc|po|ig|sr)$/.test(t.id))return true;
   var need="run",md=t.closest("#md");
   if(e.type==="click"&&t.closest("#l_m,#l_wt,#l_swt"))return true;
-  if(t.closest('[data-a="backup"],[data-a^="del:"],#cpfile'))need="data";
+  if(t.closest('[data-a="backup"],[data-a^="del:"],[data-a="purge"],#cpfile'))need="data";
   else if(t.closest("#setf,#setbtn"))need="set";
   else if(t.closest(".omat,.xchip"))need="mat";
   else if(t.closest("#ordbtn,#om"))need="ord";
@@ -4851,6 +4896,14 @@ html body #setf .dgrid label span{min-width:30px;color:#0f766e}
 html body #setf .dfoot{padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px);background:#fff;border-top:1px solid #dbe5e4}
 html body #setf .dfoot button{display:block;width:100%;max-width:536px;height:46px;margin:0 auto;border:0;border-radius:12px;background:#0f766e;color:#fff;font-size:1rem}
 </style>
+<style>html body #setf .pgbox{display:flex;flex-direction:column;gap:8px;padding-bottom:70px}
+html body #setf .pgrow{display:flex;align-items:center;gap:12px;margin:0;padding:10px 12px;border:1px solid #dbe5e4;border-radius:12px;background:#fff;cursor:pointer}
+html body #setf .pgrow input{flex:none;-webkit-appearance:auto;appearance:auto;width:22px;height:22px;min-height:0;padding:0;accent-color:#0f766e}
+html body #setf .pgrow strong,html body #setf .pgrow small{display:block}html body #setf .pgrow small{color:#64748b;font-size:.8rem}
+html body #setf #pgdrow[hidden]{display:none}
+html body #setf .qbox{padding:12px;border:1px solid #dbe5e4;border-radius:12px;background:#f6faf9}.qbox .qbar{height:10px;margin:8px 0;border-radius:99px;background:#dbe5e4;overflow:hidden}.qbox .qbar i{display:block;height:100%;width:0}
+body>#qbar{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:4200;max-width:440px;margin:0 auto;padding:14px;border-radius:16px;background:#b91c1c;color:#fff;direction:rtl;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}#qbar b,#qbar span{display:block}#qbar p{display:flex;gap:8px;margin:10px 0 0}html body #qbar button{flex:1;height:40px;border:0;border-radius:10px;background:#fff;color:#b91c1c;font-weight:800}html body #qbar button+button{background:rgba(255,255,255,.2);color:#fff}
+html body #setf .pgbox p{margin:4px 0;color:#64748b;font-size:.82rem}</style>
 <script src="chat.js"></script>
 <style id="lsm-fix">
 html body #lsm#lsm#lsm{left:8px;right:auto;width:min(250px,calc(100vw - 16px));padding:6px;border:1px solid #e2e8f0;border-radius:18px;background:#fff;box-shadow:0 14px 36px rgba(15,23,42,.2);gap:0}

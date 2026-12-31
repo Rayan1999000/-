@@ -280,7 +280,11 @@
   });
   Object.defineProperty(window, "localStorage", { configurable: true, value: proxy });
 
+  window.kvUsage = function () { fresh(); return req("POST", "/rest/v1/rpc/kv_usage", {}); };
   window.kvFile = {
+    // all attachment ids, 1000 per page
+    list: function list(from) { fresh(); from = from || 0; return req("GET", "/rest/v1/kv?select=k&k=like.kcf:*&order=k&limit=1000&offset=" + from).then(function (r) { var a = r.map(function (x) { return x.k.slice(4); }); return r.length < 1000 ? a : list(from + 1000).then(function (b) { return a.concat(b); }); }); },
+    del: function (ids) { fresh(); return req("DELETE", "/rest/v1/kv?select=k&" + inList(ids.map(function (i) { return "kcf:" + i; })), undefined, "return=representation").then(function (r) { return r.length; }); },
     put: function (id, data) { fresh(); return req("POST", "/rest/v1/kv?on_conflict=owner,k&select=k", [{ owner: uid, k: "kcf:" + id, v: data }], "resolution=merge-duplicates,return=representation"); },
     get: function (id) { fresh(); return req("GET", "/rest/v1/kv?select=v&" + inList(["kcf:" + id])).then(function (r) { if (!r.length || !r[0].v) throw 0; return r[0].v; }); }
   };

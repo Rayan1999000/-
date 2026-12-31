@@ -28,11 +28,11 @@
     load(f.id).then(function (d) { return fetch(d); }).then(function (r) { return r.blob(); }).then(function (b) {
       var a = el("a"); a.href = URL.createObjectURL(b); a.download = f.n; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
-    }).catch(function () { note("تعذر التحميل، راجع النت"); });
+    }).catch(function () { note("الملف اتمسح أو النت مقطوع"); });
   }
   function note(t) { $("kcst").textContent = t; }
   var seeing = window.IntersectionObserver && new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { seeing.unobserve(e.target); show(e.target); } }); });
-  function show(img) { load(img.dataset.id).then(function (d) { if (/^data:image\//.test(d)) img.src = d; }).catch(function () { img.alt = "تعذر تحميل الصورة"; }); }
+  function show(img) { load(img.dataset.id).then(function (d) { if (/^data:image\//.test(d)) img.src = d; }).catch(function () { img.alt = "الصورة مش متاحة"; }); }
   function attach(d, f) {
     if (f.img) { var i = d.appendChild(el("img", "kcimg")); i.alt = "📷 صورة"; i.dataset.id = f.id; if (seeing) seeing.observe(i); else show(i); }
     var b = d.appendChild(el("button", "kcfile", (f.img ? "⬇ تحميل الصورة" : "📎 " + f.n + " ⬇") + " (" + Math.ceil(f.s / 1024) + " KB)")); b.type = "button"; b.onclick = function () { save(f); };
@@ -100,7 +100,7 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
 #kchat #kcge{padding:0;gap:0;background:#f4f7f7}.kcgb{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;padding:10px}#kchat #kcge .kcs{margin:0;border-radius:12px!important}
 #kcgm{background:#fff;border:1px solid #e1e8e7;border-radius:12px;min-height:0}#kchat #kcgm label{gap:10px;padding:7px 12px;cursor:pointer}#kcgm label span:nth-child(2){flex:1}#kcgm label:has(:checked){background:#e9f6f3}#kcgm .kav{width:34px;height:34px;font-size:15px}#kcgm .kav u{display:none}
 .kcgf{padding:10px;background:#fff;border-top:1px solid #e1e8e7}#kchat #kcgsave{width:100%;height:42px;border:0;border-radius:12px;background:#0f766e;color:#fff;font:700 15px Cairo,sans-serif}
-#kcask{position:absolute;inset:0;z-index:3;display:flex;align-items:flex-end;background:rgba(8,20,30,.55)}#kcask>div{width:100%;padding:20px 16px 16px;border-radius:18px 18px 0 0;background:#0f766e;color:#fff;text-align:center}#kcask b{display:block;font-size:18px}#kcask span{display:block;font-size:13px;opacity:.85}#kcask p{display:flex;gap:10px;margin:16px 0 0}#kchat #kcask button{flex:1;height:44px;border:0;border-radius:12px;font:700 15px Cairo,sans-serif}#kcyes{background:#b91c1c;color:#fff}#kcno{background:rgba(255,255,255,.18);color:#fff}
+.kcsheet{position:absolute;inset:0;z-index:3;display:flex;align-items:flex-end;background:rgba(8,20,30,.55)}.kcsheet>div{width:100%;padding:20px 16px 16px;border-radius:18px 18px 0 0;background:#0f766e;color:#fff;text-align:center}.kcsheet b{display:block;font-size:18px}.kcsheet span{display:block;font-size:13px;opacity:.85}.kcsheet p{display:flex;gap:10px;margin:16px 0 0}#kchat .kcsheet button{flex:1;height:44px;border:0;border-radius:12px;font:700 15px Cairo,sans-serif}#kchat #kcyes,#kchat #kcodel{background:#b91c1c;color:#fff}#kchat #kcage{width:100%;margin:12px 0 8px;height:44px;color:#111b21}#kcno,#kcox{background:rgba(255,255,255,.18);color:#fff}
 .kcm em[role=button]{cursor:pointer;padding:2px 0}#kchat .kcpm{display:block;width:100%;min-width:130px;height:34px;margin:4px 0 6px;border:0;border-radius:10px;background:#0f766e;color:#fff;font:700 13px Cairo,sans-serif}
 @media (min-width:701px){#kchat .kcwin{width:min(820px,100%);height:min(640px,100%)}#kchat.max .kcwin{width:100%;height:100%}#kcback{display:none!important}}`;
   document.head.appendChild(css);
@@ -111,10 +111,10 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
   var badge = btn.appendChild(el("b"));
   var box = el("div"); box.id = "kchat"; box.hidden = true;
   box.innerHTML = '<div class="kcwin" role="dialog" aria-label="المحادثات">' +
-    '<div class="kcside"><header><span class="kctt"><b>المحادثات</b></span><button type="button" id="kcfind" aria-label="بحث في المحادثات">' + LENS + '</button><button type="button" id="kcnew" aria-label="مجموعة جديدة" title="مجموعة جديدة">＋</button><button type="button" class="kcmax" aria-label="تكبير" title="تكبير">⛶</button><button type="button" id="kcx" aria-label="إغلاق">✕</button></header><input id="kcq" class="kcs" type="search" placeholder="ابحث عن اسم أو رسالة" hidden><div id="kclist"></div></div>' +
+    '<div class="kcside"><header><span class="kctt"><b>المحادثات</b></span><button type="button" id="kcfind" aria-label="بحث في المحادثات">' + LENS + '</button><button type="button" id="kcclean" aria-label="مسح الملفات القديمة" title="مسح الملفات القديمة">🧹</button><button type="button" id="kcnew" aria-label="مجموعة جديدة" title="مجموعة جديدة">＋</button><button type="button" class="kcmax" aria-label="تكبير" title="تكبير">⛶</button><button type="button" id="kcx" aria-label="إغلاق">✕</button></header><input id="kcq" class="kcs" type="search" placeholder="ابحث عن اسم أو رسالة" hidden><div id="kclist"></div></div>' +
     '<div class="kcmain"><header id="kchd"><button type="button" id="kcback" aria-label="رجوع">→</button><span id="kcav"></span><span class="kctt"><b id="kct"></b><span id="kcst"></span></span><button type="button" id="kcfind2" aria-label="بحث في الرسائل">' + LENS + '</button><button type="button" id="kcedit" aria-label="تعديل المجموعة">⚙</button><button type="button" class="kcmax" aria-label="تكبير" title="تكبير">⛶</button><button type="button" id="kcx2" aria-label="إغلاق">✕</button></header><input id="kcq2" class="kcs" type="search" placeholder="ابحث في الرسائل" hidden><div id="kcmsgs"></div>' +
     '<div id="kcbar"><label id="kcadd" aria-label="إرفاق صورة أو ملف">📎<input id="kcf" type="file" hidden></label><input id="kcin" type="text" maxlength="500" placeholder="اكتب رسالة" autocomplete="off"><button type="button" id="kcsend" aria-label="إرسال">' + svg("M21 3L2 11l7 2.500L11.500 21z") + '</button></div></div>' +
-    '<div id="kcge" hidden><header><button type="button" id="kcgx" aria-label="رجوع">→</button><span class="kctt"><b id="kcgt"></b><span id="kcgc"></span></span><button type="button" id="kcgdel" aria-label="حذف المجموعة" title="حذف المجموعة">🗑</button></header><div class="kcgb"><input id="kcgn" class="kcs" type="text" maxlength="40" placeholder="اسم المجموعة"><input id="kcgq" class="kcs" type="search" placeholder="ابحث عن شخص"><div id="kcgm"></div></div><div class="kcgf"><button type="button" id="kcgsave">حفظ المجموعة</button></div></div><div id="kcask" role="alertdialog" aria-label="حذف المجموعة" hidden><div><b>تحذف المجموعة دي؟</b><span>هتختفي من عند كل الأعضاء</span><p><button type="button" id="kcyes">حذف المجموعة</button><button type="button" id="kcno">إلغاء</button></p></div></div></div>';
+    '<div id="kcge" hidden><header><button type="button" id="kcgx" aria-label="رجوع">→</button><span class="kctt"><b id="kcgt"></b><span id="kcgc"></span></span><button type="button" id="kcgdel" aria-label="حذف المجموعة" title="حذف المجموعة">🗑</button></header><div class="kcgb"><input id="kcgn" class="kcs" type="text" maxlength="40" placeholder="اسم المجموعة"><input id="kcgq" class="kcs" type="search" placeholder="ابحث عن شخص"><div id="kcgm"></div></div><div class="kcgf"><button type="button" id="kcgsave">حفظ المجموعة</button></div></div><div id="kcold" class="kcsheet" role="dialog" aria-label="مسح الملفات القديمة" hidden><div><b>مسح الملفات القديمة</b><span>الرسائل بتفضل، والصور والملفات بتتمسح نهائيًا</span><select id="kcage" aria-label="أقدم من"><option value="1">أقدم من شهر</option><option value="3" selected>أقدم من ٣ شهور</option><option value="6">أقدم من ٦ شهور</option><option value="12">أقدم من سنة</option><option value="0">كل الملفات</option></select><span id="kcoc" role="status"></span><p><button type="button" id="kcodel">مسح</button><button type="button" id="kcox">إغلاق</button></p></div></div><div id="kcask" class="kcsheet" role="alertdialog" aria-label="حذف المجموعة" hidden><div><b>تحذف المجموعة دي؟</b><span>هتختفي من عند كل الأعضاء</span><p><button type="button" id="kcyes">حذف المجموعة</button><button type="button" id="kcno">إلغاء</button></p></div></div></div>';
   document.body.appendChild(btn); document.body.appendChild(box);
   var $ = function (i) { return document.getElementById(i); };
   var open = null, who = "", shown = null, editing = null, pick = null;
@@ -127,7 +127,7 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
     badge.textContent = chats().reduce(function (a, n) { return a + unread(n); }, 0) || "";
     if (!box.hidden) draw();
   }
-  function reset() { open = shown = pick = null; $("kcge").hidden = true; $("kcask").hidden = true; ["kcq", "kcq2"].forEach(function (i) { $(i).value = ""; $(i).hidden = true; }); }
+  function reset() { open = shown = pick = null; $("kcge").hidden = true; $("kcask").hidden = true; $("kcold").hidden = true; ["kcq", "kcq2"].forEach(function (i) { $(i).value = ""; $(i).hidden = true; }); }
   function has(t, q) { return String(t).toLowerCase().indexOf(q) >= 0; }
   function text(m) { return m.f ? m.f.n : m.x; }
   function go(n) { pick = null; open = n; $("kcq2").value = ""; $("kcq2").hidden = true; draw(); }
@@ -154,7 +154,7 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
     var list = $("kcmsgs"), bottom = shown !== open || list.scrollHeight - list.scrollTop - list.clientHeight < 80, top = list.scrollTop;
     shown = open;
     box.firstChild.classList.toggle("on", !!open);
-    $("kcnew").hidden = who !== "admin";
+    $("kcnew").hidden = $("kcclean").hidden = who !== "admin";
     $("kchd").hidden = !open; $("kcbar").hidden = !open;
     $("kcedit").hidden = who !== "admin" || !/^g:/.test(open || "");
     drawList();
@@ -223,6 +223,34 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
     $(p[0]).onclick = function () { i.hidden = !i.hidden; i.value = ""; draw(); if (!i.hidden) i.focus(); };
     i.oninput = draw;
   });
+  // admin: delete old attachments (the id ends with the time it was sent)
+  var old = [];
+  function countOld() {
+    var months = +$("kcage").value, cut = new Date(), ask = countOld.n = (countOld.n || 0) + 1;
+    cut.setMonth(cut.getMonth() - months); old = []; $("kcodel").disabled = true; $("kcoc").textContent = "جاري الحساب…";
+    kvFile.list().then(function (ids) {
+      if (ask !== countOld.n) return;
+      old = ids.filter(function (i) { return !months || +i.slice(i.lastIndexOf("-") + 1) < cut.getTime(); });
+      $("kcoc").textContent = old.length ? "هيتمسح " + old.length.toLocaleString("ar-EG") + " من " + ids.length.toLocaleString("ar-EG") + " ملف" : "مفيش ملفات بالعمر ده";
+      $("kcodel").disabled = !old.length;
+    }).catch(function () { $("kcoc").textContent = "تعذر الاتصال، راجع النت"; });
+  }
+  function wipe(ids, done) {
+    if (!ids.length) return Promise.resolve(done);
+    var part = ids.slice(0, 50);
+    return kvFile.del(part).then(function (n) { part.forEach(function (i) { delete cache[i]; }); return wipe(ids.slice(50), done + n); });
+  }
+  $("kcclean").onclick = function () { if (who !== "admin") return; $("kcold").hidden = false; countOld(); };
+  $("kcage").onchange = countOld;
+  $("kcox").onclick = function () { $("kcold").hidden = true; };
+  $("kcodel").onclick = function () {
+    if (who !== "admin" || !old.length) return;
+    var b = $("kcodel");
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "اضغط تاني للتأكيد"; return void setTimeout(function () { delete b.dataset.sure; b.textContent = "مسح"; }, 4000); }
+    delete b.dataset.sure; b.textContent = "مسح"; b.disabled = true; $("kcoc").textContent = "جاري المسح…";
+    wipe(old, 0).then(function (n) { old = []; $("kcoc").textContent = "اتمسح " + n.toLocaleString("ar-EG") + " ملف"; shown = null; draw(); })
+      .catch(function () { $("kcoc").textContent = "المسح ما كملش، جرّب تاني"; });
+  };
   function send() {
     var x = $("kcin").value.trim();
     if (!x || !open || !me()) return;
