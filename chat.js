@@ -4,18 +4,22 @@
   function get(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function me() { try { var r = sessionStorage.getItem("kprole"); return r && r !== "guest" ? r : ""; } catch (e) { return ""; } }
   function users() { return get("kpusers", {}); }
-  function name(n) { if (n === "all") return "الجروب العام"; var u = users()[n]; return (u && u.name) || (n === "admin" ? "مدير النظام" : n); }
-  function conv(n) { return n === "all" ? "kc:all" : "kc:" + [me(), n].sort().join("~~"); }
+  function groups() { return get("kc:groups", []).filter(function (g) { return me() === "admin" || g.m.indexOf(me()) >= 0; }); }
+  function group(n) { return groups().filter(function (g) { return g.id === n; })[0]; }
+  function isG(n) { return n === "all" || /^g:/.test(n); }
+  function name(n) { if (n === "all") return "الجروب العام"; if (isG(n)) return (group(n) || {}).n || "مجموعة"; var u = users()[n]; return (u && u.name) || (n === "admin" ? "مدير النظام" : n); }
+  function conv(n) { return isG(n) ? "kc:" + n : "kc:" + [me(), n].sort().join("~~"); }
   function msgs(n) { return get(conv(n), []).sort(function (a, b) { return a.t - b.t; }); }
   function unread(n) { var seen = get("kcr:" + me(), {})[conv(n)] || 0; return msgs(n).filter(function (m) { return m.u !== me() && m.t > seen; }).length; }
-  function people() { var u = users(); return ["all"].concat(Object.keys(u).filter(function (n) { return n !== me() && !u[n].off; })); }
+  function people() { var u = users(); return Object.keys(u).filter(function (n) { return n !== me() && !u[n].off; }); }
+  function chats() { return ["all"].concat(groups().map(function (g) { return g.id; }), people()); }
   function seenAt(n) { return +localStorage.getItem("kcp:" + n) || 0; }
   function online(n) { return Math.abs(Date.now() - seenAt(n)) < 70000; }
   function time(t) { return new Date(t).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }); }
   function day(t) { var d = new Date(t).toDateString(), n = new Date(); if (d === n.toDateString()) return "النهارده"; n.setDate(n.getDate() - 1); return d === n.toDateString() ? "امبارح" : new Date(t).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); }
-  function status(n) { if (n === "all") { var c = people().slice(1).filter(online).length; return c ? c.toLocaleString("ar-EG") + " متصلين الآن" : "كل الحسابات"; } if (online(n)) return "متصل الآن"; var t = seenAt(n); return t ? "آخر ظهور " + day(t) + " " + time(t) : "غير متصل"; }
+  function status(n) { if (/^g:/.test(n)) { var g = group(n); return g ? g.m.length.toLocaleString("ar-EG") + " أعضاء: " + g.m.map(name).join("، ") : ""; } if (n === "all") { var c = people().filter(online).length; return c ? c.toLocaleString("ar-EG") + " متصلين الآن" : "كل الحسابات"; } if (online(n)) return "متصل الآن"; var t = seenAt(n); return t ? "آخر ظهور " + day(t) + " " + time(t) : "غير متصل"; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
-  function avatar(n) { var a = el("span", "kav", n === "all" ? "👥" : name(n).trim().charAt(0)); if (n !== "all") a.appendChild(el("u", online(n) ? "on" : "")); return a; }
+  function avatar(n) { var a = el("span", "kav", n === "all" ? "👥" : name(n).trim().charAt(0)); if (isG(n)) a.className += " g"; else a.appendChild(el("u", online(n) ? "on" : "")); return a; }
   function svg(d) { return '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="' + d + '"/></svg>'; }
 
   var cache = {};
@@ -61,76 +65,145 @@
     }).catch(function () { note("تعذر الإرسال، راجع النت"); });
   }
   var css = el("style");
-  css.textContent = "#kcbtn{position:fixed;left:14px;bottom:92px;z-index:4000;display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;border-radius:18px;background:#0f766e;color:#fff;box-shadow:0 6px 18px rgba(15,23,42,.3)}" +
-    "#kcbtn b{position:absolute;top:-5px;right:-5px;min-width:22px;border-radius:99px;background:#25d366;font:800 12px/22px Cairo,sans-serif}#kcbtn b:empty{display:none}" +
-    "#kchat{position:fixed;inset:0;z-index:4500;display:flex;flex-direction:column;max-width:600px;margin:0 auto;background:#fff;color:#111b21;font:15px Cairo,sans-serif;direction:rtl;text-align:right}body.kbon #kchat{bottom:var(--kbh)}#kchat[hidden],#kcbtn[hidden],#kchat [hidden]{display:none!important}" +
-    "#kchat header{display:flex;gap:10px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:#0f766e;color:#fff}#kctt{flex:1;min-width:0}#kct{display:block;font-size:17px}#kcst{display:block;font-size:12px;opacity:.85}#kchat header button{width:38px;height:38px;padding:0;border:0;background:none;color:#fff;font-size:22px}" +
-    "#kclist{flex:1;overflow-y:auto}#kclist.kcw{padding:10px 12px;background:#efeae2;display:flex;flex-direction:column;gap:3px}" +
-    ".kcp{display:flex;gap:12px;align-items:center;width:100%;padding:10px 14px;border:0;border-bottom:1px solid #f0f2f5;background:#fff;color:#111b21;font:inherit;text-align:right}.kcmid{flex:1;min-width:0}.kcmid b,.kcmid span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kcmid span{color:#667781;font-size:13px}.kcend{display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:#667781;font-size:11px}.kcend i{min-width:20px;border-radius:99px;background:#25d366;color:#fff;font:800 11px/20px Cairo,sans-serif;text-align:center}" +
-    ".kav{position:relative;flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#d9f2ee;color:#0f766e;font-weight:800;font-size:19px}.kav u{position:absolute;bottom:1px;left:1px;width:11px;height:11px;border-radius:50%;border:2px solid #fff;background:#9ca3af}.kav u.on{background:#25d366}" +
-    ".kcd{align-self:center;margin:8px 0;padding:2px 12px;border-radius:8px;background:#fff;color:#54656f;font-size:12px}.kcm{max-width:80%;align-self:flex-end;padding:5px 10px 3px;border-radius:12px 0 12px 12px;align-self:flex-start;background:#d9fdd3;box-shadow:0 1px 1px rgba(0,0,0,.12);white-space:pre-wrap;overflow-wrap:anywhere}.kcm:not(.me){align-self:flex-end;background:#fff;border-radius:0 12px 12px 12px}.kcm em{display:block;font-style:normal;font-weight:800;font-size:12px;color:#0f766e}.kcm small{display:block;text-align:left;color:#667781;font-size:10px}" +
-    "#kcbar{display:flex;gap:8px;align-items:center;padding:8px 8px calc(env(safe-area-inset-bottom,0px) + 8px);background:#efeae2}#kcin{flex:1;min-width:0;height:46px;margin:0;border:0;border-radius:99px;padding:0 18px;background:#fff;font:inherit}#kcsend{flex:none;display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:#0f766e;color:#fff}";
-  css.textContent += "#kcadd{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#fff;font-size:20px;cursor:pointer}.kcimg{display:block;width:220px;max-width:100%;min-height:80px;border-radius:8px}.kcfile{display:block;margin:4px 0;padding:7px 10px;border:0;border-radius:8px;background:rgba(15,118,110,.1);color:#0f766e;font:700 13px Cairo,sans-serif;white-space:normal;overflow-wrap:anywhere}";
+  css.textContent = `#kcbtn{position:fixed;left:14px;bottom:92px;z-index:4000;display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;border-radius:18px;background:#0f766e;color:#fff;box-shadow:0 6px 18px rgba(15,23,42,.3)}
+#kcbtn b{position:absolute;top:-5px;right:-5px;min-width:22px;border-radius:99px;background:#25d366;font:800 12px/22px Cairo,sans-serif}#kcbtn b:empty{display:none}
+#kchat{position:fixed;inset:0;z-index:4500;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 10px calc(env(safe-area-inset-bottom,0px) + 14px);background:rgba(8,20,30,.55);color:#111b21;font:15px Cairo,sans-serif;direction:rtl;text-align:right}
+body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kchat [hidden]{display:none!important}
+.kcwin{position:relative;display:flex;width:min(920px,100%);height:min(680px,100%);overflow:hidden;border-radius:20px;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.kcside,.kcmain{display:flex;flex-direction:column;min-width:0;min-height:0}.kcside{flex:0 0 320px;border-left:1px solid #e3e8ea}.kcmain{flex:1;background:#edf3f2}
+#kchat header{display:flex;gap:6px;align-items:center;padding:10px;background:#0f766e;color:#fff}.kctt{flex:1;min-width:0}.kctt b,#kcst{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kctt b{font-size:17px}#kcst{font-size:12px;opacity:.85}
+#kchat header button{flex:none;display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:20px}
+.kcs{flex:none;margin:8px 10px;height:40px;padding:0 16px;border:1px solid #cbd8d6;border-radius:99px;background:#fff;color:#111b21;font:inherit}
+#kclist,#kcmsgs{flex:1;overflow-y:auto}#kcmsgs{display:flex;flex-direction:column;gap:4px;padding:10px 12px}.kcnone{margin:auto;padding:20px;color:#667781;text-align:center}
+.kcp{display:flex;gap:12px;align-items:center;width:100%;padding:10px 12px;border:0;border-bottom:1px solid #f0f2f5;background:#fff;color:#111b21;font:inherit;text-align:right}.kcp.sel{background:#e3f4f1}
+.kcmid{flex:1;min-width:0}.kcmid b,.kcmid span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kcmid span{color:#667781;font-size:13px}.kcend{display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:#667781;font-size:11px}.kcend i{min-width:20px;border-radius:99px;background:#25d366;color:#fff;font:800 11px/20px Cairo,sans-serif;text-align:center}
+.kav{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#d9f2ee;color:#0f766e;font-weight:800;font-size:19px}.kav.g{background:#fdecc8;color:#8a5200}.kav u{position:absolute;bottom:1px;left:1px;width:11px;height:11px;border-radius:50%;border:2px solid #fff;background:#9ca3af}.kav u.on{background:#25d366}
+.kcd{align-self:center;margin:8px 0;padding:2px 12px;border-radius:8px;background:#fff;color:#54656f;font-size:12px}
+.kcm{max-width:80%;align-self:flex-start;padding:6px 11px 3px;border-radius:14px 4px 14px 14px;background:#d9fdd3;box-shadow:0 1px 1px rgba(0,0,0,.12);white-space:pre-wrap;overflow-wrap:anywhere}.kcm:not(.me){align-self:flex-end;background:#fff;border-radius:4px 14px 14px 14px}.kcm em{display:block;font-style:normal;font-weight:800;font-size:12px;color:#0f766e}.kcm small{display:block;text-align:left;color:#667781;font-size:10px}
+.kcimg{display:block;width:220px;max-width:100%;min-height:80px;border-radius:8px}.kcfile{display:block;margin:4px 0;padding:7px 10px;border:0;border-radius:8px;background:rgba(15,118,110,.1);color:#0f766e;font:700 13px Cairo,sans-serif;white-space:normal;overflow-wrap:anywhere}
+#kcbar{display:flex;gap:8px;align-items:center;padding:8px}#kcin{flex:1;min-width:0;height:46px;margin:0;border:0;border-radius:99px;padding:0 18px;background:#fff;color:#111b21;font:inherit}#kcadd,#kcsend{flex:none;display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:#fff;font-size:20px;cursor:pointer}#kcsend{background:#0f766e;color:#fff}
+#kcge{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;gap:10px;padding:16px;background:#fff}#kcgm{flex:1;overflow-y:auto}#kcgm label{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid #f0f2f5}#kcgm input{width:20px;height:20px;accent-color:#0f766e}
+#kcge>button{height:44px;border:0;border-radius:12px;background:#0f766e;color:#fff;font:700 15px Cairo,sans-serif}#kcge>button.alt{background:#eef2f3;color:#111b21}#kcge>button#kcgdel{background:#fde8e8;color:#b91c1c}#kcge .kcs{margin:0}
+@media (max-width:700px){.kcside{flex:1;border:0}.kcmain,.kcwin.on .kcside{display:none}.kcwin.on .kcmain{display:flex}}
+@media (min-width:701px){#kcback{display:none!important}}`;
   document.head.appendChild(css);
 
+  var LENS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
   var btn = el("button"); btn.id = "kcbtn"; btn.type = "button"; btn.setAttribute("aria-label", "المحادثات");
-  btn.innerHTML = svg("M12 3C6.5 3 2 6.8 2 11.500c0 2.100.9 4 2.400 5.500L3 21l4.700-1.800c1.300.5 2.800.8 4.300.8 5.500 0 10-3.800 10-8.500S17.500 3 12 3zM7.500 13a1.500 1.500 0 110-3 1.500 1.500 0 010 3zm4.500 0a1.500 1.500 0 110-3 1.500 1.500 0 010 3zm4.500 0a1.500 1.500 0 110-3 1.500 1.500 0 010 3z");
+  btn.innerHTML = svg("M12 3C6.500 3 2 6.800 2 11.500c0 2.100.9 4 2.400 5.500L3 21l4.700-1.800c1.300.5 2.800.8 4.300.8 5.500 0 10-3.800 10-8.500S17.500 3 12 3z");
   var badge = btn.appendChild(el("b"));
   var box = el("div"); box.id = "kchat"; box.hidden = true;
-  box.innerHTML = '<header><button type="button" id="kcback" aria-label="رجوع">→</button><span id="kcav"></span><span id="kctt"><b id="kct"></b><span id="kcst"></span></span><button type="button" id="kcx" aria-label="إغلاق">✕</button></header><div id="kclist"></div><div id="kcbar"><label id="kcadd" aria-label="إرفاق صورة أو ملف">📎<input id="kcf" type="file" hidden></label><input id="kcin" type="text" maxlength="500" placeholder="اكتب رسالة" autocomplete="off"><button type="button" id="kcsend" aria-label="إرسال">' + svg("M21 3L2 11l7 2.500L11.500 21z") + '</button></div>';
+  box.innerHTML = '<div class="kcwin" role="dialog" aria-label="المحادثات">' +
+    '<div class="kcside"><header><span class="kctt"><b>المحادثات</b></span><button type="button" id="kcfind" aria-label="بحث في المحادثات">' + LENS + '</button><button type="button" id="kcnew" aria-label="مجموعة جديدة" title="مجموعة جديدة">＋</button><button type="button" id="kcx" aria-label="إغلاق">✕</button></header><input id="kcq" class="kcs" type="search" placeholder="ابحث عن اسم أو رسالة" hidden><div id="kclist"></div></div>' +
+    '<div class="kcmain"><header id="kchd"><button type="button" id="kcback" aria-label="رجوع">→</button><span id="kcav"></span><span class="kctt"><b id="kct"></b><span id="kcst"></span></span><button type="button" id="kcfind2" aria-label="بحث في الرسائل">' + LENS + '</button><button type="button" id="kcedit" aria-label="تعديل المجموعة">⚙</button><button type="button" id="kcx2" aria-label="إغلاق">✕</button></header><input id="kcq2" class="kcs" type="search" placeholder="ابحث في الرسائل" hidden><div id="kcmsgs"></div>' +
+    '<div id="kcbar"><label id="kcadd" aria-label="إرفاق صورة أو ملف">📎<input id="kcf" type="file" hidden></label><input id="kcin" type="text" maxlength="500" placeholder="اكتب رسالة" autocomplete="off"><button type="button" id="kcsend" aria-label="إرسال">' + svg("M21 3L2 11l7 2.500L11.500 21z") + '</button></div></div>' +
+    '<div id="kcge" hidden><b id="kcgt"></b><input id="kcgn" class="kcs" type="text" maxlength="40" placeholder="اسم المجموعة"><div id="kcgm"></div><button type="button" id="kcgsave">حفظ المجموعة</button><button type="button" id="kcgdel">حذف المجموعة</button><button type="button" id="kcgx" class="alt">إلغاء</button></div></div>';
   document.body.appendChild(btn); document.body.appendChild(box);
   var $ = function (i) { return document.getElementById(i); };
-  var open = null, who = "", shown = null;
+  var open = null, who = "", shown = null, editing = null;
 
   function refresh() {
     var u = me();
-    if (u !== who) { who = u; open = null; box.hidden = true; beat(); }
+    if (u !== who) { who = u; reset(); box.hidden = true; beat(); }
     btn.hidden = !u || !box.hidden;
     if (!u) return;
-    badge.textContent = people().reduce(function (a, n) { return a + unread(n); }, 0) || "";
+    badge.textContent = chats().reduce(function (a, n) { return a + unread(n); }, 0) || "";
     if (!box.hidden) draw();
   }
+  function reset() { open = shown = null; $("kcge").hidden = true; ["kcq", "kcq2"].forEach(function (i) { $(i).value = ""; $(i).hidden = true; }); }
+  function has(t, q) { return String(t).toLowerCase().indexOf(q) >= 0; }
+  function text(m) { return m.f ? m.f.n : m.x; }
+  function go(n) { open = n; $("kcq2").value = ""; $("kcq2").hidden = true; draw(); }
+  function drawList() {
+    var list = $("kclist"), top = list.scrollTop, q = $("kcq").value.trim().toLowerCase();
+    var last = function (n) { var a = msgs(n); return a[a.length - 1]; };
+    var at = function (n) { return (last(n) || {}).t || (/^g:/.test(n) ? +n.slice(2) : 0); };
+    list.textContent = "";
+    chats().sort(function (a, b) { return a === "all" ? -1 : b === "all" ? 1 : at(b) - at(a); }).forEach(function (n) {
+      var m = last(n), found = null;
+      if (q && !has(name(n), q)) { found = msgs(n).filter(function (x) { return has(text(x), q); }).pop(); if (!found) return; }
+      var b = list.appendChild(el("button", "kcp" + (n === open ? " sel" : ""))); b.type = "button";
+      b.appendChild(avatar(n));
+      var mid = b.appendChild(el("span", "kcmid")); mid.appendChild(el("b", "", name(n)));
+      mid.appendChild(el("span", "", found ? "🔎 " + text(found) : m ? (m.u === who ? "أنت: " : "") + (m.f ? (m.f.img ? "📷 صورة" : "📎 " + m.f.n) : m.x) : status(n)));
+      var end = b.appendChild(el("span", "kcend", m ? time(m.t) : "")), c = unread(n); if (c) end.appendChild(el("i", "", c));
+      b.onclick = function () { go(n); if (found) { $("kcq2").hidden = false; $("kcq2").value = q; draw(); } };
+    });
+    if (!list.firstChild) list.appendChild(el("p", "kcnone", "مفيش نتائج، جرّب كلمة تانية"));
+    list.scrollTop = top;
+  }
   function draw() {
-    var list = $("kclist"), bottom = shown !== open || list.scrollHeight - list.scrollTop - list.clientHeight < 80, top = list.scrollTop;
+    if (open && chats().indexOf(open) < 0) open = null;
+    var list = $("kcmsgs"), bottom = shown !== open || list.scrollHeight - list.scrollTop - list.clientHeight < 80, top = list.scrollTop;
     shown = open;
-    $("kcback").hidden = !open; $("kcbar").hidden = !open;
-    $("kct").textContent = open ? name(open) : "المحادثات";
-    $("kcst").textContent = open ? status(open) : "";
-    $("kcav").textContent = ""; if (open) $("kcav").appendChild(avatar(open));
-    list.className = open ? "kcw" : ""; list.textContent = "";
-    if (!open) {
-      var last = function (n) { var a = msgs(n); return a[a.length - 1]; };
-      people().sort(function (a, b) { return a === "all" ? -1 : b === "all" ? 1 : ((last(b) || {}).t || 0) - ((last(a) || {}).t || 0); }).forEach(function (n) {
-        var m = last(n), c = unread(n), b = list.appendChild(el("button", "kcp")); b.type = "button";
-        b.appendChild(avatar(n));
-        var mid = b.appendChild(el("span", "kcmid")); mid.appendChild(el("b", "", name(n))); mid.appendChild(el("span", "", m ? (m.u === who ? "أنت: " : "") + (m.f ? (m.f.img ? "📷 صورة" : "📎 " + m.f.n) : m.x) : status(n)));
-        var end = b.appendChild(el("span", "kcend", m ? time(m.t) : "")); if (c) end.appendChild(el("i", "", c));
-        b.onclick = function () { open = n; draw(); };
-      });
-      return;
-    }
-    var a = msgs(open), prev = "";
-    a.forEach(function (m) {
+    box.firstChild.classList.toggle("on", !!open);
+    $("kcnew").hidden = who !== "admin";
+    $("kchd").hidden = !open; $("kcbar").hidden = !open;
+    $("kcedit").hidden = who !== "admin" || !/^g:/.test(open || "");
+    drawList();
+    list.textContent = "";
+    if (!open) return void list.appendChild(el("p", "kcnone", "اختار محادثة علشان تبدأ"));
+    $("kct").textContent = name(open); $("kcst").textContent = status(open);
+    $("kcav").textContent = ""; $("kcav").appendChild(avatar(open));
+    var a = msgs(open), prev = "", q = $("kcq2").value.trim().toLowerCase();
+    a.filter(function (m) { return !q || has(text(m), q); }).forEach(function (m) {
       if (day(m.t) !== prev) list.appendChild(el("div", "kcd", prev = day(m.t)));
       var d = list.appendChild(el("div", "kcm" + (m.u === who ? " me" : "")));
-      if (open === "all" && m.u !== who) d.appendChild(el("em", "", name(m.u)));
+      if (isG(open) && m.u !== who) d.appendChild(el("em", "", name(m.u)));
       if (m.f) attach(d, m.f); else d.appendChild(document.createTextNode(m.x));
       d.appendChild(el("small", "", time(m.t)));
     });
+    if (!list.firstChild) list.appendChild(el("p", "kcnone", q ? "مفيش رسائل مطابقة" : "لسه مفيش رسائل، ابعت أول واحدة"));
     list.scrollTop = bottom ? list.scrollHeight : top;
-    if (unread(open)) { var r = get("kcr:" + who, {}); r[conv(open)] = a[a.length - 1].t; kvSet("kcr:" + who, JSON.stringify(r)); }
+    if (unread(open)) { var r = get("kcr:" + who, {}); r[conv(open)] = a[a.length - 1].t; kvSet("kcr:" + who, JSON.stringify(r)); badge.textContent = ""; }
   }
+  function edit(g) {
+    if (who !== "admin") return;
+    editing = g ? g.id : null;
+    $("kcgt").textContent = g ? "تعديل المجموعة" : "مجموعة جديدة";
+    $("kcgn").value = g ? g.n : ""; $("kcgdel").hidden = !g;
+    $("kcgm").textContent = "";
+    people().forEach(function (n) {
+      var l = $("kcgm").appendChild(el("label")), c = l.appendChild(el("input"));
+      c.type = "checkbox"; c.value = n; c.checked = !!g && g.m.indexOf(n) >= 0;
+      l.appendChild(el("span", "", name(n)));
+    });
+    $("kcge").hidden = false;
+  }
+  function saveGroups(a) { kvSet("kc:groups", JSON.stringify(a)); $("kcge").hidden = true; }
+  $("kcgsave").onclick = function () {
+    var n = $("kcgn").value.trim(), m = [].map.call($("kcgm").querySelectorAll("input:checked"), function (c) { return c.value; });
+    if (!n) return void alert("اكتب اسم المجموعة");
+    if (!m.length) return void alert("اختار شخص واحد على الأقل");
+    var g = { id: editing || "g:" + Date.now(), n: n, m: [who].concat(m) }, a = get("kc:groups", []).filter(function (x) { return x.id !== g.id; });
+    saveGroups(a.concat(g)); go(g.id);
+  };
+  $("kcgdel").onclick = function () {
+    if (!confirm("تحذف المجموعة دي؟")) return;
+    saveGroups(get("kc:groups", []).filter(function (x) { return x.id !== editing; })); open = null; draw();
+  };
+  $("kcgx").onclick = function () { $("kcge").hidden = true; };
+  $("kcnew").onclick = function () { edit(); };
+  $("kcedit").onclick = function () { edit(group(open)); };
+  [["kcfind", "kcq"], ["kcfind2", "kcq2"]].forEach(function (p) {
+    var i = $(p[1]);
+    $(p[0]).onclick = function () { i.hidden = !i.hidden; i.value = ""; draw(); if (!i.hidden) i.focus(); };
+    i.oninput = draw;
+  });
   function send() {
     var x = $("kcin").value.trim();
     if (!x || !open || !me()) return;
     var a = get(conv(open), []);
     a.push({ id: who + "-" + Date.now(), u: who, t: Date.now(), x: x });
     kvSet(conv(open), JSON.stringify(a.slice(-200)));
-    $("kcin").value = ""; shown = null; draw();
+    $("kcin").value = ""; $("kcq2").value = ""; shown = null; draw();
   }
   function beat() { if (who && !document.hidden) kvSet("kcp:" + who, String(Date.now())); }
+  function close() { if (document.activeElement) document.activeElement.blur(); box.hidden = true; reset(); refresh(); }
   btn.onclick = function () { box.hidden = false; refresh(); };
-  $("kcx").onclick = function () { $("kcin").blur(); box.hidden = true; open = null; refresh(); };
+  $("kcx").onclick = $("kcx2").onclick = close;
+  box.onclick = function (e) { if (e.target === box) close(); };
+  addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden) close(); });
   $("kcback").onclick = function () { $("kcin").blur(); open = null; draw(); };
   $("kcsend").onclick = send;
   $("kcf").onchange = function () { sendFile(this.files[0]); this.value = ""; };
