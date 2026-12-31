@@ -1557,7 +1557,7 @@ function plShow(){
   var L=plData.filter(function(d){return (f==="del"?d.o.del:!d.o.gone&&(f==="all"||(f==="done")===d.done))&&($("plp").value==="all"||inR(d.t)||d.rows.some(function(r){return inR(r.e.t)}))&&q.every(function(w){return d.q.indexOf(w)>=0})});
   L.sort(function(x,y){return so==="mc"?x.mc.localeCompare(y.mc,"ar",{numeric:true})||y.t-x.t:so==="old"?x.t-y.t:y.t-x.t});
   $("plb").innerHTML=L.map(function(d){
-    var left=Math.max(0,d.o.req-d.o.done);var op=!!plOpen[d.o.id];return '<div class="plc ocard'+(d.done?' done':'')+(op?' open':'')+'" data-o="'+d.o.id+'"><button type="button" class="otop plhd" aria-expanded="'+op+'"><b>'+esc(d.o.name)+'</b><span class="chip"><i class="fas fa-industry"></i> '+esc(d.mc||"-")+'</span><u class="pldate">'+d.date+'</u><em'+(d.done&&!d.o.del?' class="fin"':'')+'>'+(d.o.del?"محذوف":d.done?"اكتمل":oPct(d.o)+"%")+'</em><i class="fas fa-chevron-down plar"></i></button><span class="plbody"><small class="plmeta"><span class="g"><i class="fas fa-toilet-paper"></i>'+d.good+' رول</span><span class="r"><i class="fas fa-recycle"></i>'+d.bad+' اسكراب</span></small><span class="ostats"><span>المطلوب<b>'+f1(d.o.req)+'</b></span><span>اللي حصل<b>'+f1(d.o.done)+'</b></span><span>'+(left>0?'الباقي<b>'+f1(left)+'</b>':'الحالة<b class="ok">اكتمل</b>')+'</span></span><span class="obar"><i style="width:'+d.pc+'%"></i></span><button type="button" class="pldet">عرض التفاصيل</button></span></div>'}).join("")||
+    var left=Math.max(0,d.o.req-d.o.done);var op=!!plOpen[d.o.id];return '<div class="plc ocard'+(d.done?' done':'')+(op?' open':'')+(d.o.del?' gone':'')+'" data-o="'+d.o.id+'"><div class="ohrow"><button type="button" class="plhd" aria-expanded="'+op+'"><span class="oico"><i class="fas fa-history"></i></span><b class="omc">'+esc(d.mc||"-")+'</b><span class="oname"><i class="fas fa-clipboard-list"></i><strong>'+esc(d.o.name)+'</strong></span><em>'+(d.o.del?"محذوف":(d.done?'<i class="fas fa-check"></i> ':'')+oPct(d.o)+"%")+'</em></button><button type="button" class="pldet"><i class="fas fa-list-ul"></i> التفاصيل</button></div><span class="plbody"><span class="ostats"><span>المطلوب<b>'+f1(d.o.req)+'</b></span><span>اللي حصل<b>'+f1(d.o.done)+'</b></span><span>'+(left>0?'الباقي<b>'+f1(left)+'</b>':'الحالة<b class="ok">اكتمل</b>')+'</span></span><small class="plmeta"><span><i class="fas fa-toilet-paper"></i> '+d.good+' رول</span><span><i class="fas fa-recycle"></i> '+d.bad+' اسكراب</span><u>'+d.date+'</u></small></span></div>'}).join("")||
     '<div class="empty">'+(plData.length?"مفيش نتيجة، جرّب كلمة تانية أو اختار «الكل»":"مفيش أوامر تشغيل لسه، ضيف أمر من زر أمر التشغيل")+'</div>';
 }
 function plGood(d){
@@ -1689,7 +1689,7 @@ $("plb").addEventListener("click",function(ev){
 });
 $("plq").oninput=plShow;
 ["plf","plp","pls","pld1","pld2"].forEach(function(i){$(i).onchange=plShow});
-$("plb").onclick=function(e){if(e.target.closest(".plph")){gvOpen();return}var h=e.target.closest(".plhd");if(h){e.stopPropagation();var card=h.parentNode,op=card.classList.toggle("open");plOpen[card.getAttribute("data-o")]=op;h.setAttribute("aria-expanded",op);return}var t=e.target.closest(".pldet"),c=t&&t.closest(".plc"),k=e.target.closest("#plback");if(!c&&!k)return;e.stopPropagation();plO=c?c.getAttribute("data-o"):null;plShow();$("plb").scrollTop=0};
+$("plb").onclick=function(e){if(e.target.closest(".plph")){gvOpen();return}var h=e.target.closest(".plhd");if(h){e.stopPropagation();var card=h.closest(".plc"),op=card.classList.toggle("open");plOpen[card.getAttribute("data-o")]=op;h.setAttribute("aria-expanded",op);return}var t=e.target.closest(".pldet"),c=t&&t.closest(".plc"),k=e.target.closest("#plback");if(!c&&!k)return;e.stopPropagation();plO=c?c.getAttribute("data-o"):null;plShow();$("plb").scrollTop=0};
 $("ntbtn").onclick=function(){drawNotes();$("nt").classList.remove("hide")};
 $("plbtn").onclick=function(){plO=null;drawProd();$("pl").classList.remove("hide")};
 ["nt","pl"].forEach(function(id){$(id).onclick=function(e){if(e.target===$(id)||e.target.closest(".mx"))$(id).classList.add("hide")}});
@@ -4976,6 +4976,40 @@ html body div#pl.md div.mdc #plb .plc .plbody{display:none;margin-top:8px;border
 html body div#pl.md div.mdc #plb .plc.open .plbody{display:block}
 html body div#pl.md div.mdc #plb .plc .plmeta{display:flex;gap:8px}
 html body div#pl.md div.mdc #plb .plc .pldet{display:block;width:100%;margin-top:8px;padding:8px;border:0;border-radius:10px;background:var(--ac,#0f766e);color:#fff;font-family:inherit;font-weight:700}
+</style>
+<style id="v99-log-notes">
+html body div#pl#pl.md div.mdc #plb .plc.ocard{padding:0;margin:0 0 8px;overflow:hidden;background:#fff;border:1px solid var(--line,#e5e9f0);border-radius:14px}
+html body div#pl#pl.md div.mdc #plb .plc .ohrow{display:flex;align-items:center;gap:6px;padding:10px}
+html body div#pl#pl.md div.mdc #plb .plc .plhd{flex:1;min-width:0;width:auto;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;white-space:nowrap}
+html body div#pl#pl.md div.mdc #plb .plc .oico{flex:none;color:var(--ac,#0f766e)}
+html body div#pl#pl.md div.mdc #plb .plc .omc{flex:none;font-size:.85rem}
+html body div#pl#pl.md div.mdc #plb .plc .oname{min-width:0;display:flex;align-items:center;gap:4px;color:var(--ac,#0f766e);font-size:.75rem}
+html body div#pl#pl.md div.mdc #plb .plc .oname strong{overflow:hidden;text-overflow:ellipsis;color:#0f172a;font-size:.82rem}
+html body div#pl#pl.md div.mdc #plb .plc .plhd em{flex:none;margin:0;padding:0;border:0;background:none;font-style:normal;font-weight:800;font-size:.76rem;color:#16a34a}
+html body div#pl#pl.md div.mdc #plb .plc.done .plhd em,html body div#pl#pl.md div.mdc #plb .plc.gone .plhd em{color:#dc2626}
+html body div#pl#pl.md div.mdc #plb .plc .pldet{flex:none;width:auto;margin:0;padding:0 2px;height:32px;background:none;border:0;color:var(--ac,#0f766e);font:inherit;font-size:.76rem;font-weight:700}
+html body div#pl#pl.md div.mdc #plb .plc .plbody{margin:0;padding:10px;border-top:1px solid #e2e8f0}
+html body div#pl#pl.md div.mdc #plb .plc .ostats{margin:0}
+html body div#pl#pl.md div.mdc #plb .plc .ostats>span{border:1px solid var(--line,#e5e9f0);border-radius:12px;padding:6px 2px;font-size:.7rem}
+html body div#pl#pl.md div.mdc #plb .plc .ostats b{font-size:.9rem}
+html body div#pl#pl.md div.mdc #plb .plc .plmeta{display:flex;gap:12px;margin-top:8px;font-size:.72rem;color:#64748b}
+html body div#pl#pl.md div.mdc #plb .plc .plmeta u{margin-inline-start:auto;text-decoration:none}
+html body #nt#nt#nt#nt#nt #ntbar{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+html body #nt#nt#nt#nt#nt #ntq{grid-column:1/-1;box-sizing:border-box;width:100%;height:38px;margin:0;border:0;border-radius:10px;background:#f1f5f9;font-size:13px}
+html body #nt#nt#nt#nt#nt #ntbar label{flex-direction:row;align-items:center;gap:4px;height:36px;padding:0 10px;border-radius:10px;font-size:.68rem;white-space:nowrap}
+html body #nt#nt#nt#nt#nt #ntbar label select{flex:1;min-width:0;height:30px!important;min-height:30px!important;font-size:.78rem;font-weight:700}
+html body #nt#nt#nt#nt#nt #ntb{padding-top:0}
+html body #nt#nt#nt#nt#nt #ntb h4{margin:10px 4px 5px;font-size:.72rem;font-weight:700;color:#64748b;text-align:start}
+html body #nt#nt#nt#nt#nt #ntb .ntr{display:flex;align-items:center;gap:8px;margin:0;padding:8px 10px;background:#fff;border:1px solid var(--line,#e5e9f0);border-top-width:0;border-radius:0;box-shadow:none}
+html body #nt#nt#nt#nt#nt #ntb h4+.ntr{border-top-width:1px;border-radius:12px 12px 0 0}
+html body #nt#nt#nt#nt#nt #ntb .ntr:has(+h4),html body #nt#nt#nt#nt#nt #ntb .ntr:last-child{border-radius:0 0 12px 12px}
+html body #nt#nt#nt#nt#nt #ntb h4+.ntr:has(+h4),html body #nt#nt#nt#nt#nt #ntb h4+.ntr:last-child{border-radius:12px}
+html body #nt#nt#nt#nt#nt #ntb .ntr.nw{background:var(--tint,#eef9f7);box-shadow:inset -3px 0 0 var(--ac,#0f766e)}
+html body #nt#nt#nt#nt#nt #ntb .ntr>i{flex:none;display:grid;place-items:center;width:28px;height:28px;font-size:.75rem;border-radius:8px}
+html body #nt#nt#nt#nt#nt #ntb .ntr>div{flex:1;min-width:0}
+html body #nt#nt#nt#nt#nt #ntb .ntr b{display:block;font-size:.8rem;line-height:1.5;color:#0f172a}
+html body #nt#nt#nt#nt#nt #ntb .ntr small{display:block;font-size:.68rem;color:#64748b}
+html body #nt#nt#nt#nt#nt #ntb .ntr time{flex:none;align-self:flex-start;font-size:.64rem;color:#94a3b8}
 </style>
 </body>
 </html>
