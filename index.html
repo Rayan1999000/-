@@ -1135,10 +1135,10 @@ var doseM=-1;
 function doseHtml(){
   if(doseM<0||MS().indexOf(doseM)<0){doseM=-1;return ""}
   var a=extCfg(doseM);
-  return '<div class="dzbox"><div class="dhead"><button type="button" data-dclose="1" aria-label="رجوع"><i class="fas fa-arrow-right"></i></button><span><b>الخراطيم والنسب</b><small>'+esc(nm(doseM))+'</small></span></div><div class="dbody"><label class="cprow"><span>عدد الإكسترودرات</span><select data-exn="'+doseM+'">'+extOpts(8,a.length)+'</select></label>'+a.map(function(n,i){var x="ABCDEFGH"[i],r="";for(var h=1;h<=n;h++)r+='<label><span>'+x+h+'</span><input type="text" dir="ltr" maxlength="12" placeholder="10/100%" data-dm="'+doseM+'" data-k="'+x+h+'" value="'+esc(doseOf(doseM,x+h,h,n))+'"></label>';return '<div class="cpgrp"><h4><i>'+x+'</i>إكسترودر '+x+'</h4><label class="cprow"><span>عدد الخراطيم</span><select data-exh="'+doseM+'" data-i="'+i+'">'+extOpts(12,n)+'</select></label><div class="dgrid">'+r+'</div></div>'}).join("")+'</div><div class="dfoot"><button type="button" data-dclose="1">تم</button></div></div>'
+  return '<div class="dzbox"><div class="dhead"><button type="button" data-dclose="1" aria-label="إغلاق"><i class="fas fa-times"></i></button><span><b>الخراطيم والنسب</b><small>'+esc(nm(doseM))+'</small></span></div><div class="dbody"><label class="cprow"><span>عدد الإكسترودرات</span><select data-exn="'+doseM+'">'+extOpts(8,a.length)+'</select></label>'+a.map(function(n,i){var x="ABCDEFGH"[i],r="";for(var h=1;h<=n;h++)r+='<label><span>'+x+h+'</span><input type="text" dir="ltr" maxlength="12" placeholder="10/100%" data-dm="'+doseM+'" data-k="'+x+h+'" value="'+esc(doseOf(doseM,x+h,h,n))+'"></label>';return '<div class="cpgrp"><h4><i>'+x+'</i>إكسترودر '+x+'</h4><label class="cprow"><span>عدد الخراطيم</span><select data-exh="'+doseM+'" data-i="'+i+'">'+extOpts(12,n)+'</select></label><div class="dgrid">'+r+'</div></div>'}).join("")+'</div><div class="dfoot"><button type="button" data-dclose="1">تم</button></div></div>'
 }
 function doseRedraw(){var b=$("cpdose");if(!b)return;b.innerHTML=doseHtml();b.classList.toggle("hide",doseM<0)}
-$("setf").addEventListener("click",function(e){var o=e.target.closest("[data-dopen]"),c=e.target.closest("[data-dclose]");if(o){doseM=+o.getAttribute("data-dopen");doseRedraw()}else if(c){doseM=-1;doseRedraw();$("cpms").innerHTML=machRows()}});
+$("setf").addEventListener("click",function(e){var o=e.target.closest("[data-dopen]"),c=e.target.closest("[data-dclose]")||e.target.id==="cpdose";if(o){doseM=+o.getAttribute("data-dopen");doseRedraw()}else if(c){doseM=-1;doseRedraw();$("cpms").innerHTML=machRows()}});
 document.getElementById("setf").addEventListener("change",function(e){var t=e.target;
   if(t.getAttribute("data-dm")!==null){var dm=t.getAttribute("data-dm"),d=doseAll(dm);d[t.getAttribute("data-k")]=t.value.trim();try{localStorage.setItem("film_dose_"+dm,JSON.stringify(d))}catch(x){}return}
   var n=t.getAttribute("data-exn"),h=t.getAttribute("data-exh");
@@ -4895,6 +4895,14 @@ html body #setf .dbody h4 i{display:grid;place-items:center;width:28px;height:28
 html body #setf .dgrid label span{min-width:30px;color:#0f766e}
 html body #setf .dfoot{padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px);background:#fff;border-top:1px solid #dbe5e4}
 html body #setf .dfoot button{display:block;width:100%;max-width:536px;height:46px;margin:0 auto;border:0;border-radius:12px;background:#0f766e;color:#fff;font-size:1rem}
+/* hoses popup */
+html body #setf #cpdose{display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 24px) 14px calc(env(safe-area-inset-bottom,0px) + 24px);background:rgba(15,23,42,.55);box-sizing:border-box}
+html body #setf #cpdose.hide{display:none}
+html body.kbon #setf #cpdose{padding:8px 14px;bottom:var(--kbh)}
+html body #setf #cpdose .dzbox{width:100%;max-width:520px;height:auto;max-height:100%;min-height:0;margin:0;overflow:hidden;border-radius:18px;background:#f3f6f6;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+html body #setf #cpdose .dhead{flex:none;padding:10px 12px}
+html body #setf #cpdose .dbody{flex:1 1 auto;min-height:0;overscroll-behavior:contain}
+html body #setf #cpdose .dfoot{flex:none;padding:10px 12px}
 </style>
 <style>html body #setf .pgbox{display:flex;flex-direction:column;gap:8px;padding-bottom:70px}
 html body #setf .pgrow{display:flex;align-items:center;gap:12px;margin:0;padding:10px 12px;border:1px solid #dbe5e4;border-radius:12px;background:#fff;cursor:pointer}
