@@ -93,14 +93,14 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
 #kchat header button{width:36px;height:36px;line-height:1;background:transparent}#kchat header button:active{background:rgba(255,255,255,.2)}
 #kchat .kctt{line-height:1.35}#kchat .kctt b{font-size:16px}#kchat #kcst{margin:0;font-size:11.5px;line-height:1.35}
 #kcav{display:flex;flex:none}#kchat header .kav{width:38px;height:38px;font-size:16px}#kchat header .kav u{width:9px;height:9px}
-#kchat{pointer-events:none;background:none;place-items:end center}#kchat,body.kbon #kchat{padding:10px 10px calc(env(safe-area-inset-bottom,0px) + 76px)}body.kbon #kchat{padding-bottom:6px}
-#kchat .kcwin{pointer-events:auto;width:min(390px,100%);height:min(540px,100%);border-radius:18px;border:1px solid rgba(15,23,42,.14);box-shadow:0 16px 44px rgba(15,23,42,.35)}
+#kchat,body.kbon #kchat{padding:calc(env(safe-area-inset-top,0px) + 24px) 12px calc(env(safe-area-inset-bottom,0px) + 24px)}body.kbon #kchat{padding-top:8px;padding-bottom:8px}
+#kchat .kcwin{width:min(440px,100%);height:min(680px,100%);border-radius:18px;border:1px solid rgba(15,23,42,.14);box-shadow:0 16px 44px rgba(15,23,42,.35)}
 #kchat.max,body.kbon #kchat.max{padding:env(safe-area-inset-top,0px) 0 0}#kchat.max .kcwin{width:100%;height:100%;border:0;border-radius:0;translate:none!important}
-#kchat header{cursor:move}#kchat header button{width:32px;height:32px;font-size:18px}
-#kchat #kcge{padding:0;gap:0;background:#f4f7f7}#kchat #kcge header{cursor:default}.kcgb{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;padding:10px}#kchat #kcge .kcs{margin:0;border-radius:12px!important}
+#kchat header button{width:32px;height:32px;font-size:18px}
+#kchat #kcge{padding:0;gap:0;background:#f4f7f7}.kcgb{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;padding:10px}#kchat #kcge .kcs{margin:0;border-radius:12px!important}
 #kcgm{background:#fff;border:1px solid #e1e8e7;border-radius:12px;min-height:0}#kchat #kcgm label{gap:10px;padding:7px 12px;cursor:pointer}#kcgm label span:nth-child(2){flex:1}#kcgm label:has(:checked){background:#e9f6f3}#kcgm .kav{width:34px;height:34px;font-size:15px}#kcgm .kav u{display:none}
 .kcgf{padding:10px;background:#fff;border-top:1px solid #e1e8e7}#kchat #kcgsave{width:100%;height:42px;border:0;border-radius:12px;background:#0f766e;color:#fff;font:700 15px Cairo,sans-serif}
-@media (min-width:701px){#kchat{place-items:end start}#kchat .kcwin{width:min(760px,100%);height:min(580px,100%)}#kchat.max .kcwin{width:100%;height:100%}#kcback{display:none!important}}`;
+@media (min-width:701px){#kchat .kcwin{width:min(820px,100%);height:min(640px,100%)}#kchat.max .kcwin{width:100%;height:100%}#kcback{display:none!important}}`;
   document.head.appendChild(css);
 
   var LENS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
@@ -221,7 +221,7 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
   function close() { if (document.activeElement) document.activeElement.blur(); box.hidden = true; reset(); refresh(); }
   btn.onclick = function () { if (dragged) return void (dragged = false); box.hidden = false; refresh(); };
   $("kcx").onclick = $("kcx2").onclick = close;
-  // floating window: drag by the header, drag the bubble, maximise
+  // popup window; the chat bubble can be dragged
   function drag(handle, target, moved) {
     var p = null, x = 0, y = 0;
     handle.style.touchAction = "none";
@@ -243,7 +243,7 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
     handle.addEventListener("pointercancel", function () { p = null; });
   }
   var win = box.firstChild, dragged = false;
-  [].forEach.call(win.querySelectorAll(".kcside header,#kchd"), function (h) { drag(h, win); });
+  box.onclick = function (e) { if (e.target === box) close(); };
   drag(btn, btn, function (far) { dragged = far; });
   [].forEach.call(win.querySelectorAll(".kcmax"), function (b) { b.onclick = function () { box.classList.toggle("max"); }; });
   addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden) close(); });
