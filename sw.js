@@ -1,25 +1,14 @@
-var C = "karawia-v56";
-var SHELL = ["./", "index.html", "config.js", "cloud.js", "export.js", "status.js",
-  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js", "manifest.webmanifest", "icon-r-192.png", "icon-t-192.png", "icon-r-512.png", "icon-t-512.png",
-
-  "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
-  "https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap"];
-self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(C).then(function (c) {
-    return Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () {}); }));
-  }).then(function () { return self.skipWaiting(); }));
-});
+// karawia-v67: no offline mode, nothing is stored in the browser cache
+var PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body dir="rtl" style="margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;text-align:center;background:#0f172a;color:#fff;font:18px sans-serif"><b>غير متصل بالسيرفر</b><button onclick="location.reload()" style="padding:10px 24px;border:0;border-radius:10px;font:inherit">حاول تاني</button><script>addEventListener("online",function(){location.reload()})</script>';
+self.addEventListener("install", function (e) { e.waitUntil(self.skipWaiting()); });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (k) {
-    return Promise.all(k.filter(function (n) { return n.indexOf("karawia-") === 0 && n !== C; }).map(function (n) { return caches.delete(n); }));
+    return Promise.all(k.filter(function (n) { return n.indexOf("karawia-") === 0; }).map(function (n) { return caches.delete(n); }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener("fetch", function (e) {
-  var u = new URL(e.request.url);
-  var ok = u.origin === location.origin || /^(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com)$/.test(u.hostname);
-  if (e.request.method !== "GET" || !ok) return; // Supabase is never cached
-  e.respondWith(fetch(e.request).then(function (r) {
-    if (r.ok || r.type === "opaque") { var copy = r.clone(); e.waitUntil(caches.open(C).then(function (c) { return c.put(e.request, copy); })); }
-    return r;
-  }).catch(function () { return caches.match(e.request, { ignoreSearch: true }); }));
+  if (e.request.mode !== "navigate") return;
+  e.respondWith(fetch(e.request).catch(function () {
+    return new Response(PAGE, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+  }));
 });

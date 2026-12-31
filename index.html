@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<style>html.kpboot{background:#f3f6fb}html.kpboot body{visibility:hidden}html.kpboot #koff,html.kpboot #kcloud{visibility:visible}</style>
+<script>(function(){var h=document.documentElement;h.classList.add("kpboot");function show(){h.classList.remove("kpboot")}
+document.addEventListener("DOMContentLoaded",function(){setTimeout(show,60)});setTimeout(show,8000)})();</script>
 <script src="config.js"></script>
 <script src="cloud.js"></script>
 <meta charset="utf-8">
@@ -2687,7 +2690,7 @@ Storage.prototype.setItem=function(k,v){if(this===localStorage&&viewOnly())retur
 Storage.prototype.removeItem=function(k){if(this===localStorage&&viewOnly())return;rawDel.call(this,k)};
 ["put","add","delete","clear"].forEach(function(n){var f=IDBObjectStore.prototype[n];IDBObjectStore.prototype[n]=function(){if(viewOnly())throw new Error("view only");return f.apply(this,arguments)}});
 
-var OK="#spct,#netst,#helpbtn,#help,#tour,#picsrc,#fsh,#ntdr,#ntbar button,#nt .ntabs button,#rpopen,#rp button,#rp input,#kpask,#menu,#homebtn,#back,#lsbtn,#ntbtn,#plbtn,#scbtn,.sidebar-link,.sidebar-overlay,.mdh button,#pwm,#kpsearch,#kpsp,#kpnav,#kpacc,#kpmenu,#pg_usr,#usr,#auth,#kb,#kp,#setbtn,#cptabs,#setf .cpsec:first-of-type .cpgrp>h4,#cpms summary";
+var OK="#spct,#netst,#helpbtn,#help,#tour,#picsrc,#fsh,#ntdr,#ntbar button,#nt .ntabs button,#rpopen,#rp button,#rp input,#kpask,#menu,#homebtn,#back,#lsbtn,#ntbtn,#plbtn,#scbtn,.sidebar-link,.sidebar-overlay,.mdh button,#pwm,#kpsearch,#kpsp,#kpnav,#kpacc,#kpmenu,#kcbtn,#kchat,#pg_usr,#usr,#auth,#kb,#kp,#setbtn,#cptabs,#setf .cpsec:first-of-type .cpgrp>h4,#cpms summary";
 var CLOSE='[aria-label="إغلاق"],.mx,.pkx,[data-a="close"],[data-a="x"],#cancel,#plback,#asko_x,#askr_n,#sno,#igv,.mtabs button';
 function allowed(e){
   if(role==="admin")return true;var t=e.target;if(!t||!t.closest)return true;
@@ -2744,7 +2747,7 @@ function logo(){return CFG.img?'<span class="lg" style="background-image:url('+C
 function box(id){var d=document.createElement("div");d.id=id;$("kpbody").innerHTML="";$("kpbody").appendChild(d);return d}
 function screen(title,sub,body){
   var d=box("auth");
-  var full=/id="(ago|rgo|cok)"/.test(body)||!role||title==="تأمين حساب المدير";if(full)d.className="full";
+  var full=/id="(ago|rgo|cok|rgs)"/.test(body)||!role||title==="تأمين حساب المدير";if(full)d.className="full";
   d.innerHTML='<form novalidate><header>'+logo()+(full?'<strong>'+esc2(CFG.app||"كراوية باك")+'</strong>':"")+'<b>'+title+'</b><small>'+sub+'</small></header><section>'+body+'<p id="ae" role="alert"></p></section></form>';
   d.querySelector("form").onsubmit=function(e){e.preventDefault()};
   [].forEach.call(d.querySelectorAll("[data-eye]"),function(b){b.onclick=function(){var x=b.previousElementSibling;x.type=x.type==="password"?"text":"password";b.classList.toggle("on",x.type==="text")}});
@@ -2758,17 +2761,32 @@ function locked(){var w=Math.ceil((lock().t-Date.now())/1000);if(w>0)err("محا
 function fail(t){var l=lock();l.n++;if(l.n>=5){l={n:0,t:Date.now()+60000}}setLock(l);if(!locked())err(t)}
 function enter(n,q){setLock({n:0,t:0});["md","om","pm","sc","po"].forEach(function(i){if($(i))$(i).classList.add("hide")});setRole(n,q);if(window.KP)KP.go("home")}
 function login(){
-  screen("أهلاً بك","سجّل الدخول للمتابعة",field("au","اسم المستخدم")+field("ap","كلمة المرور",1)+'<button type="submit" class="m" id="ago">'+ic("sign-in-alt")+' دخول</button><div class="alt"><button type="button" id="agu">'+ic("eye")+' الدخول كزائر</button><button type="button" class="l" id="afg">نسيت كلمة مرور المدير؟</button></div>');
-  $("agu").onclick=function(){setRole("guest");KP.go("home")};
+  screen("أهلاً بك","سجّل الدخول للمتابعة",field("au","اسم المستخدم")+field("ap","كلمة المرور",1)+'<button type="submit" class="m" id="ago">'+ic("sign-in-alt")+' دخول</button><div class="alt"><button type="button" id="anew">'+ic("user")+' إنشاء حساب جديد</button><button type="button" class="l" id="afg">نسيت كلمة مرور المدير؟</button></div>');
+  $("anew").onclick=register;
   $("afg").onclick=recover;
   $("ago").onclick=function(){
     if(locked())return;
     var n=$("au").value.trim().toLowerCase(),pw=$("ap").value,u=users();n=n===u.admin.login?"admin":n==="admin"?"":n;
     if(!has(u,n)||!check(u[n],pw)){fail("اسم المستخدم أو كلمة المرور غلط");return}
-    if(u[n].off){err("الحساب ده موقوف، كلم مدير النظام");return}
+    if(u[n].off){err("الحساب لسه متفعّلش أو موقوف، كلم مدير النظام");return}
     if(!u[n].s){var m=make(pw);u[n].s=m.s;u[n].h=m.h;saveUsers(u)}
     if(u[n].mc&&n!=="admin"){password(n,true);return}
     enter(n);
+  };
+}
+function register(){
+  screen("إنشاء حساب جديد","المدير بيفعّل الحساب قبل أول دخول",field("rn","الاسم")+field("ru","اسم المستخدم")+field("r1","كلمة المرور (٦ خانات على الأقل)",1)+field("r2","تأكيد كلمة المرور",1)+'<button type="submit" class="m" id="rgs">إنشاء الحساب</button><button type="button" id="rbk">رجوع</button>');
+  $("rbk").onclick=login;
+  $("rgs").onclick=function(){
+    var u=users(),nm=$("rn").value.trim(),n=$("ru").value.trim().toLowerCase(),a=$("r1").value;
+    if(!nm){err("اكتب اسمك");return}
+    if(!/^[^\s]{3,20}$/.test(n)||n==="guest"||n==="__proto__"){err("اسم المستخدم من ٣ لـ ٢٠ حرف من غير مسافات");return}
+    if(has(u,n)||n===u.admin.login){err("اسم المستخدم ده موجود");return}
+    if(Object.keys(u).some(function(k){return (u[k].name||(k==="admin"?"مدير النظام":k))===nm})){err("الاسم ده لحساب تاني، ميّزه");return}
+    if(a.length<6||a!==$("r2").value){err("٦ خانات على الأقل، والكلمتين لازم يتطابقوا");return}
+    var m=make(a);u[n]={name:nm,s:m.s,h:m.h,v:3,off:1,p:ROLES["فني إنتاج"].slice()};
+    if(!saveUsers(u)){err("تعذر الحفظ");return}
+    login();err("الحساب اتعمل. كلم المدير يفعّله وبعدين ادخل");
   };
 }
 function password(n,first){
@@ -2899,12 +2917,12 @@ function manage(){
   function item(n,u){var x=u[n]||{};
     return '<tr'+(x.off?' class="off"':"")+'><td>'+b("open",n,esc2(name(n,u)),"um-link")+'<small>'+(n==="guest"?"من غير حساب":esc2(seen(n,u)))+'</small></td><td><bdi>'+esc2(login(n,u))+'</bdi></td><td>'+esc2(job(n,x))+'</td><td><em>'+(x.off?"موقوف":"شغال")+'</em></td></tr>'}
   function rows(){var u=users();
-    var found=Object.keys(u).concat("guest").filter(function(n){var x=u[n]||{};return (!fr||job(n,x)===fr)&&(!fs||!!x.off===(fs==="off"))&&(name(n,u)+" "+login(n,u)).toLowerCase().indexOf(word)>=0});
+    var found=Object.keys(u).filter(function(n){var x=u[n]||{};return (!fr||job(n,x)===fr)&&(!fs||!!x.off===(fs==="off"))&&(name(n,u)+" "+login(n,u)).toLowerCase().indexOf(word)>=0});
     q(".ac-list").innerHTML=found.map(function(n){return item(n,u)}).join("")||'<tr><td colspan="4">مفيش نتايج</td></tr>';
     q(".um-count").textContent="النتايج: "+num(found.length);
     [].forEach.call(d.querySelectorAll(".ac-list tr"),function(r){r.onclick=function(e){var o=r.querySelector(".um-link");if(o&&!e.target.closest("button"))o.click()}})}
   function list(){ed=null;
-    var u=users(),roles=Object.keys(u).concat("guest").map(function(n){return job(n,u[n]||{})}).filter(function(r,i,a){return a.indexOf(r)===i});
+    var u=users(),roles=Object.keys(u).map(function(n){return job(n,u[n]||{})}).filter(function(r,i,a){return a.indexOf(r)===i});
     d.innerHTML='<div class="ac-home um"><input data-nk type="search" id="acq" placeholder="ابحث بالاسم أو اسم المستخدم" aria-label="بحث في المستخدمين"><div class="um-fil"><select id="umr" aria-label="فلتر الدور"><option value="">كل الأدوار</option>'+roles.map(function(r){return '<option value="'+esc2(r)+'">'+esc2(r)+'</option>'}).join("")+'</select><select id="ums" aria-label="فلتر الحالة"><option value="">كل الحالات</option><option value="on">شغال</option><option value="off">موقوف</option></select>'+b("new","",ic("user-plus")+" جديد","um-new")+'</div><p class="um-count" aria-live="polite"></p><div class="um-wrap"><table><thead><tr><th>الاسم</th><th>المستخدم</th><th>الدور</th><th>الحالة</th></tr></thead><tbody class="ac-list"></tbody></table></div></div>';
     var f=q("#acq"),a=q("#umr"),c=q("#ums");f.value=word;a.value=fr;if(a.selectedIndex<0){a.value=fr=""}c.value=fs;
     f.oninput=function(){word=this.value.trim().toLowerCase();rows()};a.onchange=function(){fr=a.value;rows()};c.onchange=function(){fs=c.value;rows()};rows()}
@@ -4809,6 +4827,7 @@ html body #rp .kp4 b{color:#fff}
 </style>
 <script src="export.js"></script>
 <script src="status.js"></script>
+<script src="chat.js"></script>
 <style id="lsm-fix">
 html body #lsm#lsm#lsm{left:8px;right:auto;width:min(250px,calc(100vw - 16px));padding:6px;border:1px solid #e2e8f0;border-radius:18px;background:#fff;box-shadow:0 14px 36px rgba(15,23,42,.2);gap:0}
 html body #lsm#lsm#lsm button{box-sizing:border-box;width:100%;height:auto;min-height:52px;margin:0;padding:6px 8px;gap:12px;justify-content:flex-start;align-items:center;text-align:right;direction:rtl;border:0;border-radius:12px;background:transparent;font-size:.9rem;font-weight:700;color:#0f172a}
