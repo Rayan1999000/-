@@ -1038,7 +1038,7 @@ function machRedraw(){machSave();save();buildCards();drawHome();$("cpms").innerH
 var PG=[["film_notes","الإشعارات"],["film_prod_hist","سجل الإنتاج"],["film_scrap_hist","سجل الاسكراب"],["kplog","سجل الدخول والنشاط"],["chat","رسائل المحادثات",1],["files","صور وملفات المحادثات",1]],pgFiles=null;
 function pgAdmin(){try{return sessionStorage.getItem("kprole")==="admin"}catch(e){return false}}
 function pgHtml(){setTimeout(pgLoad,0);var q=qCfg();function o(v,c,t){return '<option value="'+v+'"'+(v===c?" selected":"")+'>'+t+'</option>'}
-  return '<div class="pgbox">'+(pgAdmin()?'<div class="qbox"><strong id="qtext">جاري حساب المساحة…</strong><div class="qbar"><i id="qfill"></i></div><label class="cprow"><span>مساحة الخطة</span><select id="qmax">'+o(500,q.max,"٥٠٠ ميجا (مجاني)")+o(8192,q.max,"٨ جيجا (Pro)")+'</select></label><label class="cprow"><span>ذكّرني عند</span><select id="qwarn">'+[50,70,80,90].map(function(n){return o(n,q.warn,n+"%")}).join("")+o(0,q.warn,"من غير تذكير")+'</select></label></div>':'')+'<label class="cprow"><span>امسح الأقدم من كام يوم</span><input type="number" id="pgdays" min="1" step="1" inputmode="numeric" placeholder="عدد الأيام"></label><p id="pgwhen"></p>'+PG.filter(function(p){return !p[2]||pgAdmin()}).map(function(p){return '<label class="pgrow"><input type="checkbox" data-pg="'+p[0]+'"><span><strong>'+p[1]+'</strong><small data-pgn="'+p[0]+'">…</small></span></label>'}).join("")+'<p>المسح نهائي. احفظ نسخة احتياطية من قسم البيانات الأول، وهي مش بتشمل المحادثات ومرفقاتها.</p><button type="button" class="cpbtn red" data-a="purge" disabled>مسح المحدد</button></div>'}
+  return '<div class="pgbox">'+(pgAdmin()?'<div class="qbox"><strong id="qtext">جاري حساب المساحة…</strong><div class="qbar"><i id="qfill"></i></div><label class="cprow"><span>مساحة الخطة</span><select id="qmax">'+o(500,q.max,"٥٠٠ ميجا (مجاني)")+o(8192,q.max,"٨ جيجا (Pro)")+'</select></label><label class="cprow"><span>ذكّرني عند</span><select id="qwarn">'+[50,70,80,90].map(function(n){return o(n,q.warn,n+"%")}).join("")+o(0,q.warn,"من غير تذكير")+'</select></label></div>':'')+'<label class="cprow pgday"><span>امسح الأقدم من كام يوم</span><input type="number" id="pgdays" min="1" step="1" inputmode="numeric" placeholder="عدد الأيام"></label><p id="pgwhen"></p>'+PG.filter(function(p){return !p[2]||pgAdmin()}).map(function(p){return '<label class="pgrow"><input type="checkbox" data-pg="'+p[0]+'"><span><strong>'+p[1]+'</strong><small data-pgn="'+p[0]+'">…</small></span></label>'}).join("")+'<p>المسح نهائي. احفظ نسخة احتياطية من قسم البيانات الأول، وهي مش بتشمل المحادثات ومرفقاتها.</p><button type="button" class="cpbtn red" data-a="purge" disabled>مسح المحدد</button></div>'}
 /* storage reminder (admin) */
 var qLater=false;
 function qCfg(){var c;try{c=JSON.parse(localStorage.getItem("kpquota"))}catch(e){}return {max:c&&c.max||500,warn:c&&c.warn!=null?c.warn:80}}
@@ -1066,7 +1066,7 @@ function pgCount(){var cut=pgCut(),any=false;
   var w=$("pgwhen");if(w)w.textContent=cut?"هيتمسح اللي قبل "+new Date(cut).toLocaleString("ar-EG",{day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"}):"اكتب عدد الأيام الأول"
   PG.forEach(function(p){var out=document.querySelector('[data-pgn="'+p[0]+'"]');if(!out)return;var box=document.querySelector('[data-pg="'+p[0]+'"]'),n,total;
     if(p[0]==="files"){if(!pgFiles){out.textContent=pgFiles===false?"تعذر الاتصال بالسيرفر":"جاري الحساب…";box.disabled=true;return}n=pgOld(cut).length;total=pgFiles.length}else{var r=pgSplit(p[0],cut);n=r.n;total=r.total}
-    out.textContent="هيتمسح "+n.toLocaleString("ar-EG")+" من "+total.toLocaleString("ar-EG");box.disabled=false;box.parentNode.classList.toggle("off",!n);if(n&&box.checked)any=true});
+    out.textContent="هيتمسح "+n.toLocaleString("ar-EG")+" من "+total.toLocaleString("ar-EG");box.disabled=false;box.parentNode.classList.toggle("off",!!cut&&!n);if(n&&box.checked)any=true});
   var b=document.querySelector('[data-a="purge"]');if(b)b.disabled=!any}
 function pgLoad(){pgCount();qCheck();if(!pgAdmin()||!window.kvFile)return;kvFile.list().then(function(a){pgFiles=a;pgCount()},function(){pgFiles=false;pgCount()})}
 function pgRun(){var cut=pgCut(),ids=[].map.call(document.querySelectorAll("[data-pg]:checked"),function(c){return c.getAttribute("data-pg")});
@@ -1546,6 +1546,7 @@ function drawProd(){
   });
   plShow();
 }
+var plOpen={};
 function plShow(){
   var one=plData.filter(function(d){return d.o.id===plO})[0];
   $("plbar").classList.toggle("hide",!!one);
@@ -1555,7 +1556,7 @@ function plShow(){
   var L=plData.filter(function(d){return (f==="del"?d.o.del:!d.o.gone&&(f==="all"||(f==="done")===d.done))&&($("plp").value==="all"||inR(d.t)||d.rows.some(function(r){return inR(r.e.t)}))&&q.every(function(w){return d.q.indexOf(w)>=0})});
   L.sort(function(x,y){return so==="mc"?x.mc.localeCompare(y.mc,"ar",{numeric:true})||y.t-x.t:so==="old"?x.t-y.t:y.t-x.t});
   $("plb").innerHTML=L.map(function(d){
-    var left=Math.max(0,d.o.req-d.o.done);return '<button type="button" class="plc ocard'+(d.done?' done':'')+'" data-o="'+d.o.id+'"><span class="otop"><b>'+esc(d.o.name)+'</b><span class="chip"><i class="fas fa-industry"></i> '+esc(d.mc||"-")+'</span><u class="pldate">'+d.date+'</u><em'+(d.done&&!d.o.del?' class="fin"':'')+'>'+(d.o.del?"محذوف":d.done?"اكتمل":oPct(d.o)+"%")+'</em></span><small class="plmeta"><span class="g"><i class="fas fa-toilet-paper"></i>'+d.good+' رول</span><span class="r"><i class="fas fa-recycle"></i>'+d.bad+' اسكراب</span></small><span class="ostats"><span>المطلوب<b>'+f1(d.o.req)+'</b></span><span>اللي حصل<b>'+f1(d.o.done)+'</b></span><span>'+(left>0?'الباقي<b>'+f1(left)+'</b>':'الحالة<b class="ok">اكتمل</b>')+'</span></span><span class="obar"><i style="width:'+d.pc+'%"></i></span></button>'}).join("")||
+    var left=Math.max(0,d.o.req-d.o.done);var op=!!plOpen[d.o.id];return '<div class="plc ocard'+(d.done?' done':'')+(op?' open':'')+'" data-o="'+d.o.id+'"><button type="button" class="otop plhd" aria-expanded="'+op+'"><b>'+esc(d.o.name)+'</b><span class="chip"><i class="fas fa-industry"></i> '+esc(d.mc||"-")+'</span><u class="pldate">'+d.date+'</u><em'+(d.done&&!d.o.del?' class="fin"':'')+'>'+(d.o.del?"محذوف":d.done?"اكتمل":oPct(d.o)+"%")+'</em><i class="fas fa-chevron-down plar"></i></button><span class="plbody"><small class="plmeta"><span class="g"><i class="fas fa-toilet-paper"></i>'+d.good+' رول</span><span class="r"><i class="fas fa-recycle"></i>'+d.bad+' اسكراب</span></small><span class="ostats"><span>المطلوب<b>'+f1(d.o.req)+'</b></span><span>اللي حصل<b>'+f1(d.o.done)+'</b></span><span>'+(left>0?'الباقي<b>'+f1(left)+'</b>':'الحالة<b class="ok">اكتمل</b>')+'</span></span><span class="obar"><i style="width:'+d.pc+'%"></i></span><button type="button" class="pldet">عرض التفاصيل</button></span></div>'}).join("")||
     '<div class="empty">'+(plData.length?"مفيش نتيجة، جرّب كلمة تانية أو اختار «الكل»":"مفيش أوامر تشغيل لسه، ضيف أمر من زر أمر التشغيل")+'</div>';
 }
 function plGood(d){
@@ -1687,7 +1688,7 @@ $("plb").addEventListener("click",function(ev){
 });
 $("plq").oninput=plShow;
 ["plf","plp","pls","pld1","pld2"].forEach(function(i){$(i).onchange=plShow});
-$("plb").onclick=function(e){if(e.target.closest(".plph")){gvOpen();return}var c=e.target.closest(".plc"),k=e.target.closest("#plback");if(!c&&!k)return;e.stopPropagation();plO=c?c.getAttribute("data-o"):null;plShow();$("plb").scrollTop=0};
+$("plb").onclick=function(e){if(e.target.closest(".plph")){gvOpen();return}var h=e.target.closest(".plhd");if(h){e.stopPropagation();var card=h.parentNode,op=card.classList.toggle("open");plOpen[card.getAttribute("data-o")]=op;h.setAttribute("aria-expanded",op);return}var t=e.target.closest(".pldet"),c=t&&t.closest(".plc"),k=e.target.closest("#plback");if(!c&&!k)return;e.stopPropagation();plO=c?c.getAttribute("data-o"):null;plShow();$("plb").scrollTop=0};
 $("ntbtn").onclick=function(){drawNotes();$("nt").classList.remove("hide")};
 $("plbtn").onclick=function(){plO=null;drawProd();$("pl").classList.remove("hide")};
 ["nt","pl"].forEach(function(id){$(id).onclick=function(e){if(e.target===$(id)||e.target.closest(".mx"))$(id).classList.add("hide")}});
@@ -4928,18 +4929,30 @@ html body #lsm#lsm#lsm button span{margin:0;flex:1}
 <style id="white-cards">html body #cards#cards .mgroup,html body #cards#cards .card{background:#fff!important}</style>
 <style>
 html body #om #olist .ofold{padding:0!important;overflow:hidden;background:#fff}
-html body #om #olist .ofold .ohd{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:10px 12px;border:0;border-radius:0;background:none;box-shadow:none;color:#0f172a;text-align:start;font-family:inherit;cursor:pointer;height:auto}
-html body #om #olist .ofold .opc{--c:#16a34a;flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) var(--p),#e2e8f0 0)}
+html body #om #olist .ofold .ohd{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:8px 10px;border:0;border-radius:0;background:none;box-shadow:none;color:#0f172a;text-align:start;font-family:inherit;cursor:pointer;height:auto}
+html body #om #olist .ofold .opc{--c:#16a34a;flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) var(--p),#e2e8f0 0)}
 html body #om #olist .ofold.full .opc{--c:#dc2626}
-html body #om #olist .ofold .opc em{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.78rem;color:var(--c)}
-html body #om #olist .ofold .ohn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
-html body #om #olist .ofold .ohn small{color:#64748b;font-size:.75rem}
-html body #om #olist .ofold .ohn strong{font-size:1rem}
+html body #om #olist .ofold .opc em{width:33px;height:33px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.66rem;color:var(--c)}
+html body #om #olist .ofold .ohn{flex:1;min-width:0;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px;overflow-wrap:anywhere}
+html body #om #olist .ofold .ohn small{color:#475569;font-size:.8rem;font-weight:700;background:#f1f5f9;border-radius:8px;padding:3px 8px}
+html body #om #olist .ofold .ohn strong{font-size:.95rem}
 html body #om #olist .ofold .ohd>i{color:#94a3b8}
 html body #om #olist .ofold.open .ohd>i{transform:rotate(180deg)}
 html body #om #olist .ofold .obd{display:none;padding:10px 12px 12px;border-top:1px solid #e2e8f0}
 html body #om #olist .ofold.open .obd{display:block}
 html body #om #olist .ofold .otop{justify-content:flex-end;gap:6px}
+</style>
+<style>
+html body #setf .pgbox label.cprow.pgday{display:flex;flex-direction:column;align-items:stretch;gap:8px;height:auto}
+html body #setf .pgbox label.pgday>span{display:block;width:100%;flex:none;text-align:start;font-weight:700;white-space:normal}
+html body #setf .pgbox label.pgday>input#pgdays{display:block;width:100%!important;max-width:none;flex:none;margin:0;height:48px;text-align:center;box-sizing:border-box}
+html body div#pl.md div.mdc #plb .plc .plhd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;width:100%;height:auto;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#0f172a;font-family:inherit;text-align:start;cursor:pointer}
+html body div#pl.md div.mdc #plb .plc .plar{color:#94a3b8;font-size:.8rem}
+html body div#pl.md div.mdc #plb .plc.open .plar{transform:rotate(180deg)}
+html body div#pl.md div.mdc #plb .plc .plbody{display:none;margin-top:8px;border-top:1px solid #e2e8f0;padding-top:6px}
+html body div#pl.md div.mdc #plb .plc.open .plbody{display:block}
+html body div#pl.md div.mdc #plb .plc .plmeta{display:flex;gap:8px}
+html body div#pl.md div.mdc #plb .plc .pldet{display:block;width:100%;margin-top:8px;padding:8px;border:0;border-radius:10px;background:var(--ac,#0f766e);color:#fff;font-family:inherit;font-weight:700}
 </style>
 </body>
 </html>
