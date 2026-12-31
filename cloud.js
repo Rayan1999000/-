@@ -131,8 +131,8 @@
   function inList(keys) { return "k=in.(" + encodeURIComponent(keys.map(function (k) { return '"' + k.replace(/["\\]/g, "\\$&") + '"'; }).join(",")) + ")"; }
   function redraw(changed) {
     setTimeout(function () { var keys = changed.map(function (k) { return k.split("@")[0]; });
-    if (keys.some(function (k) { return /^kcr?:|^kpusers/.test(k); }) && window.kcRefresh) setTimeout(kcRefresh, 0);
-    keys = keys.filter(function (k) { return !/^kcr?:/.test(k); }); // chat must not redraw the whole app
+    if (keys.some(function (k) { return /^kc[rp]?:|^kpusers/.test(k); }) && window.kcRefresh) setTimeout(kcRefresh, 0);
+    keys = keys.filter(function (k) { return !/^kc[rp]?:/.test(k); }); // chat must not redraw the whole app
     if (keys.length) (window.kvHooks || []).forEach(function (f) { try { f(keys); } catch (e) { console.error(e); } }); }, 0);
   }
   // network in the background: the screen never waits for the server
@@ -280,6 +280,10 @@
   });
   Object.defineProperty(window, "localStorage", { configurable: true, value: proxy });
 
+  window.kvFile = {
+    put: function (id, data) { fresh(); return req("POST", "/rest/v1/kv?on_conflict=owner,k&select=k", [{ owner: uid, k: "kcf:" + id, v: data }], "resolution=merge-duplicates,return=representation"); },
+    get: function (id) { fresh(); return req("GET", "/rest/v1/kv?select=v&" + inList(["kcf:" + id])).then(function (r) { if (!r.length || !r[0].v) throw 0; return r[0].v; }); }
+  };
   window.kvSet = api.setItem; // chat works for view-only accounts too
 
   // replaces IndexedDB for order images
@@ -296,7 +300,7 @@
   if (!rGet("sb_rt") && !auto()) return login();
   try {
     fresh();
-    http("GET", "/rest/v1/kv?select=k,v,updated_at&limit=1000").forEach(function (x) { stamps[x.k] = x.updated_at; if (x.v !== null) mem[x.k] = base[x.k] = x.v; });
+    http("GET", "/rest/v1/kv?select=k,v,updated_at&k=not.like.kcf:*&limit=1000").forEach(function (x) { stamps[x.k] = x.updated_at; if (x.v !== null) mem[x.k] = base[x.k] = x.v; });
   } catch (e) {
     if (!auto() && (e.status === 400 || e.status === 401)) return login("سجّل الدخول من جديد");
     var c = e.status || 0;
@@ -331,7 +335,7 @@
     try {
       fresh();
       var at = writes;
-      var diff = (await get("select=k,updated_at&limit=1000")).filter(function (x) { return stamps[x.k] !== x.updated_at; });
+      var diff = (await get("select=k,updated_at&k=not.like.kcf:*&limit=1000")).filter(function (x) { return stamps[x.k] !== x.updated_at; });
       if (!diff.length) return;
       var rows = await get("select=k,v,updated_at&" + inList(diff.map(function (x) { return x.k; })));
       var el = document.activeElement;
