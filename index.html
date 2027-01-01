@@ -571,7 +571,7 @@ em.fin{font-size:11px!important}
   </section>
 
   <section class="pg hide" id="pg_set">
-    <div class="kh-head"><h2>الإعدادات</h2><p>إدارة النظام والبيانات</p></div>
+    
     <div id="cptabs"></div>
     <div id="setf" data-tab="0"></div>
     <div id="cpusr"></div>
@@ -779,7 +779,7 @@ function openSb(){$("sb").classList.add("active");$("ov").classList.add("active"
 function closeSb(){$("sb").classList.remove("active");$("ov").classList.remove("active")}
 $("menu").onclick=openSb;$("sbx").onclick=closeSb;$("ov").onclick=closeSb;
 function setTitle(p){
-  var T={home:["الرئيسية","home"],nam:["تسمية الماكينات","pen"],set:["لوحة التحكم","cog"],mat:["خامات "+((ordById(matM)||{}).name||""),"boxes"],mach:["الرئيسية","home"],usr:["المستخدمين","users"]}[p]||["الرئيسية","home"];
+  var T={home:["الرئيسية","home"],nam:["تسمية الماكينات","pen"],set:["الإعدادات","cog"],mat:["خامات "+((ordById(matM)||{}).name||""),"boxes"],mach:["الرئيسية","home"],usr:["المستخدمين","users"]}[p]||["الرئيسية","home"];
   $("titleText").textContent=T[0];
   var h=$("hicon");h.style.backgroundImage="";h.className="fas fa-"+T[1]+" header-icon";
 }
@@ -5243,6 +5243,29 @@ html body div#om #olist>*{min-width:0;margin:0}
 html body div#om #olist>.empty{grid-column:1/-1}
 html body div#om .osheet>.obody{padding:20px}
 html body div#om div#onm>div.onbox{max-width:620px!important}
+}
+</style>
+<style>
+@media(min-width:1024px){
+html body #pg_mach .sheet:not(#_#_#_#_#_#_#_){max-width:min(680px,100%)!important}
+html body #setup .mdc:not(#_#_#_#_#_#_#_){max-width:min(640px,100%)!important}
+html body #nt .mdc:not(#_#_#_#_#_#_#_){max-width:min(680px,100%)!important}
+html body #pl .mdc:not(#_#_#_#_#_#_#_){max-width:min(1100px,100%)!important}
+html body #sc .mdc:not(#_#_#_#_#_#_#_){max-width:min(1000px,100%)!important}
+html body #om .osheet:not(#_#_#_#_#_#_#_){max-width:min(1100px,100%)!important}
+html body #om #onm .onbox:not(#_#_#_#_#_#_#_){max-width:min(560px,100%)!important}
+html body #po .mdc:not(#_#_#_#_#_#_#_){max-width:min(800px,100%)!important}
+html body #md .mdc:not(#_#_#_#_#_#_#_){max-width:min(700px,100%)!important}
+html body #ig .mdc:not(#_#_#_#_#_#_#_){max-width:min(900px,100%)!important}
+html body #sr .mdc:not(#_#_#_#_#_#_#_){max-width:min(460px,100%)!important}
+html body #cm .csheet:not(#_#_#_#_#_#_#_){max-width:min(560px,100%)!important}
+html body #pm .pmsheet:not(#_#_#_#_#_#_#_){max-width:min(640px,100%)!important}
+html body #pick .pkbox:not(#_#_#_#_#_#_#_){max-width:min(520px,100%)!important}
+html body #fm .pkbox:not(#_#_#_#_#_#_#_){max-width:min(520px,100%)!important}
+html body :is(.mdc,.osheet,.csheet,.onbox,.pmsheet,.pkbox,#pg_mach .sheet){font-size:16px}
+html body #pg_set#pg_set :is(#setf,#cpusr,#setf>*,#cpusr>*:not(.upop),.pgbox){width:100%!important;max-width:1100px!important;margin-inline:auto!important;box-sizing:border-box}
+html body #pg_set#pg_set #cpusr .um-wrap tbody{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+html body :is(.mdh,.ohead,.chead,.sheet>.top){cursor:move;user-select:none;touch-action:none}
 }
 </style>
 </body>

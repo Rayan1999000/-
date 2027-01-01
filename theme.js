@@ -28,16 +28,14 @@ function menu(){var a=$("#kpacc"),m=$("#kpmenu");if(!a||!a.onclick||!m)return nu
 user.querySelector(".who").onclick=function(){closeSide();setTimeout(function(){go("kpacc")},0)};
 user.querySelector(".out").onclick=function(){closeSide();var m=menu();if(!m)return;var b=m.querySelector('[data-m="out"],[data-m="in"]');if(b)b.click()};
 
-var stat=function(k,ic,t,bg,fg){return '<div class="thkpi" style="--tb:'+bg+';--tf:'+fg+'">'+ar(ic)+'<div><small>'+t+'</small><b data-k="'+k+'">0</b></div></div>'};
 var btn=function(k,ic,t){return '<button type="button" data-b="'+k+'">'+ar(ic)+' '+t+'</button>'};
-var dash=el("div","thdash",'<div class="thhero"><div><h2></h2><p></p><div class="acts">'+btn("ordbtn","plus","أمر التشغيل")+btn("plbtn","history","سجل الإنتاج")+btn("calcbtn","calculator","الحاسبة")+btn("pmbtn","stopwatch","استنتاج الإنتاج")+'</div></div><div class="clk"><b></b><small></small></div></div><div class="thkpis">'+stat("all","industry","إجمالي الوايندرات","#ccfbf1","#0f766e")+stat("run","play","شغال","#dcfce7","#15803d")+stat("idle","pause","متوقف","#fee2e2","#dc2626")+stat("done","check","مكتمل","#dbeafe","#2563eb")+'</div><h3 class="thtitle">خطوط الإنتاج</h3>');
+var dash=el("div","thdash",'<div class="thhero"><div><h2></h2><p></p><div class="acts">'+btn("ordbtn","plus","أمر التشغيل")+btn("plbtn","history","سجل الإنتاج")+'</div></div><div class="clk"><b></b><small></small></div></div>');
 dash.onclick=function(e){var b=e.target.closest("[data-b]");if(b)go(b.getAttribute("data-b"))};
 home.insertBefore(dash,home.firstChild);
 function q1(s){return dash.querySelector(s)}
 function stats(){
   var all=home.querySelectorAll("#cards .card").length,idle=home.querySelectorAll("#cards .card.st-idle").length,done=home.querySelectorAll("#cards .card.st-done").length;
   var v={all:all,idle:idle,done:done,run:all-idle-done};
-  for(var k in v)set(q1('[data-k="'+k+'"]'),String(v[k]));
   var d=new Date(),acc=$("#kpacc"),n=(acc&&acc.title)||"";
   set(q1(".thhero h2"),(d.getHours()<12?"صباح الخير":"مساء الخير")+(n?"، "+n:""));
   set(q1(".thhero p"),v.run?"عدد الوايندرات الشغالة دلوقتي: "+v.run+" من "+all:"مفيش وايندر شغال دلوقتي");
@@ -61,4 +59,24 @@ function tick(){
   var c=$("#ntc");set(bell.querySelector("em"),c&&!c.classList.contains("hide")?c.textContent:"");
 }
 tick();setInterval(tick,1000);
+})();
+
+/* سطح المكتب: سحب النوافذ من العنوان */
+(function(){
+var wide=matchMedia("(min-width:1024px)"),moved=[];
+document.addEventListener("pointerdown",function(e){
+  if(!wide.matches||e.button||e.target.closest("button,input,select,a,label"))return;
+  var h=e.target.closest(".mdh,.ohead,.chead,.sheet>.top");if(!h)return;
+  var box=h.closest(".mdc,.osheet,.csheet,.onbox,.sheet");if(!box)return;
+  var p=(box.style.translate||"0px 0px").split(" "),ox=parseFloat(p[0])||0,oy=parseFloat(p[1])||0,r=h.getBoundingClientRect(),sx=e.clientX,sy=e.clientY;
+  function mv(v){
+    var dx=Math.max(80-r.right,Math.min(innerWidth-80-r.left,v.clientX-sx)),dy=Math.max(-r.top,Math.min(innerHeight-r.bottom,v.clientY-sy));
+    box.style.translate=(ox+dx)+"px "+(oy+dy)+"px";
+  }
+  function up(){removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up)}
+  addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up);
+  if(moved.indexOf(box)<0)moved.push(box);
+});
+// النافذة ترجع للنص بعد ما تتقفل
+setInterval(function(){moved.forEach(function(b){if(!b.getClientRects().length)b.style.translate=""})},500);
 })();
