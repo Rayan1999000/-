@@ -544,9 +544,9 @@ em.fin{font-size:11px!important}
       <button class="sidebar-link" data-go="scbtn"><i class="fas fa-recycle"></i> الاسكراب</button>
       <button class="sidebar-link" data-go="calcbtn"><i class="fas fa-calculator"></i> الحاسبة</button>
       <button class="sidebar-link" data-go="pmbtn"><i class="fas fa-stopwatch"></i> حاسبة استنتاج الإنتاج</button>
-      <button class="sidebar-link" data-go="setbtn"><i class="fas fa-cog"></i> الإعدادات</button>
       
     </div>
+    <div class="kh-grp"><div class="kh-grp-t">إدارة</div><button class="sidebar-link" data-go="setbtn"><i class="fas fa-cog"></i> الإعدادات</button></div>
   </nav>
   <div class="sidebar-footer"><p><i class="fas fa-chart-line"></i> كراوية باك</p><p style="font-size:.65rem;margin-top:2px">الإصدار 2.0</p></div>
 </aside>
@@ -5227,5 +5227,14 @@ html body .ac-ed footer>div{display:flex;gap:8px;justify-content:flex-end}
 html body .ac-ed footer button{flex:0 0 auto;width:auto;min-width:110px}
 </style>
 <style id="hosp-err">html body p#ae{display:block!important;box-sizing:border-box;width:100%;min-height:0!important;margin:0 0 12px!important;padding:10px 14px!important;background:#fef2f2!important;color:#b91c1c!important;border:1px solid #fecaca!important;border-radius:10px!important;font-size:12.5px!important;font-weight:600!important;text-align:start!important}html body p#ae:empty{display:none!important}</style>
+<style id="hosp-setlink">
+html body .kh-grp{margin-top:12px}html body.noset .kh-grp{display:none}
+html body .kh-grp-t{padding:4px 10px 6px;font-size:11px;font-weight:800;color:#94a3b8}
+html body #sb .kh-grp .sidebar-link,html body #sb .kh-grp .sidebar-link:hover{display:flex;align-items:center;gap:12px;padding:6px 8px!important;border:0!important;border-radius:14px!important;color:#475569!important;font-size:13.5px!important;font-weight:700!important}
+html body #sb .kh-grp .sidebar-link:hover{background:#f4f7f9!important}
+html body #sb .kh-grp .sidebar-link i{width:36px;height:36px;line-height:36px;border-radius:11px!important;background:#f1f5f9!important;color:#475569!important;font-size:17px}
+html body:has(#pg_set:not(.hide)) #sb .kh-grp .sidebar-link{background:linear-gradient(135deg,#0d9488,#14b8a6)!important;color:#fff!important;box-shadow:0 10px 20px -10px rgba(13,148,136,.75)}
+html body:has(#pg_set:not(.hide)) #sb .kh-grp .sidebar-link i{background:rgba(255,255,255,.2)!important;color:#fff!important}
+</style>
 </body>
 </html>
