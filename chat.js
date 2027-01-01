@@ -65,7 +65,7 @@
     }).catch(function () { note("تعذر الإرسال، راجع النت"); });
   }
   var css = el("style");
-  css.textContent = `#kcbtn{position:fixed;left:14px;bottom:92px;z-index:4000;display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;border-radius:18px;background:#0f766e;color:#fff;box-shadow:0 6px 18px rgba(15,23,42,.3)}
+  css.textContent = `#kcbtn{position:fixed;left:14px;bottom:92px;z-index:4000;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:14px;background:#0f766e;color:#fff;box-shadow:0 6px 18px rgba(15,23,42,.3)}
 #kcbtn b{position:absolute;top:-5px;right:-5px;min-width:22px;border-radius:99px;background:#25d366;font:800 12px/22px Cairo,sans-serif}#kcbtn b:empty{display:none}
 #kchat{position:fixed;inset:0;z-index:4500;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 10px calc(env(safe-area-inset-bottom,0px) + 14px);background:rgba(8,20,30,.55);color:#111b21;font:15px Cairo,sans-serif;direction:rtl;text-align:right}
 body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kchat [hidden]{display:none!important}
@@ -107,7 +107,7 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
 
   var LENS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
   var btn = el("button"); btn.id = "kcbtn"; btn.type = "button"; btn.setAttribute("aria-label", "المحادثات");
-  btn.innerHTML = svg("M12 3C6.500 3 2 6.800 2 11.500c0 2.100.9 4 2.400 5.500L3 21l4.700-1.800c1.300.5 2.800.8 4.300.8 5.500 0 10-3.800 10-8.500S17.500 3 12 3z");
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg>';
   var badge = btn.appendChild(el("b"));
   var box = el("div"); box.id = "kchat"; box.hidden = true;
   box.innerHTML = '<div class="kcwin" role="dialog" aria-label="المحادثات">' +

@@ -11,7 +11,7 @@ bell.className="header-btn";bell.setAttribute("aria-label","الإشعارات")
 head.insertBefore(clock,$("#kpsearch"));head.appendChild(bell);if($("#homebtn"))head.appendChild($("#homebtn"));
 
 var h3=side.querySelector(".sidebar-header h3");
-h3.innerHTML='<i class="fas fa-industry"></i><span class="thname">كراوية باك<small>نظام إدارة المصنع</small></span>';
+h3.innerHTML='<img id="thlogo" src="icon-r-192.png" alt=""><span class="thname">كراوية باك<small>نظام إدارة المصنع</small></span>';
 var colors={kpacc:["#f1f5f9","#475569"],ntbtn:["#ede9fe","#7c3aed"],ordbtn:["#dbeafe","#2563eb"],plbtn:["#cffafe","#0e7490"],scbtn:["#fee2e2","#e11d48"],calcbtn:["#fef3c7","#b45309"],pmbtn:["#dcfce7","#15803d"]};
 var groups={home:"عام",ordbtn:"الإنتاج",calcbtn:"الأدوات",kpacc:"الحساب"};
 var links=side.querySelector(".sidebar-links"),q=function(k){return links.querySelector('[data-go="'+k+'"],[data-pg="'+k+'"]')};
@@ -28,9 +28,22 @@ function menu(){var a=$("#kpacc"),m=$("#kpmenu");if(!a||!a.onclick||!m)return nu
 user.querySelector(".who").onclick=function(){closeSide();setTimeout(function(){go("kpacc")},0)};
 user.querySelector(".out").onclick=function(){closeSide();var m=menu();if(!m)return;var b=m.querySelector('[data-m="out"],[data-m="in"]');if(b)b.click()};
 
-var dash=el("div","thdash",'<div class="acts"><button class="p" data-b="ordbtn">'+ar("plus")+' أمر التشغيل</button><button data-b="plbtn">'+ar("history")+' سجل الإنتاج</button></div>');
+var stat=function(k,ic,t,bg,fg){return '<div class="thkpi" style="--tb:'+bg+';--tf:'+fg+'">'+ar(ic)+'<div><small>'+t+'</small><b data-k="'+k+'">0</b></div></div>'};
+var btn=function(k,ic,t){return '<button type="button" data-b="'+k+'">'+ar(ic)+' '+t+'</button>'};
+var dash=el("div","thdash",'<div class="thhero"><div><h2></h2><p></p><div class="acts">'+btn("ordbtn","plus","أمر التشغيل")+btn("plbtn","history","سجل الإنتاج")+btn("calcbtn","calculator","الحاسبة")+btn("pmbtn","stopwatch","استنتاج الإنتاج")+'</div></div><div class="clk"><b></b><small></small></div></div><div class="thkpis">'+stat("all","industry","إجمالي الوايندرات","#ccfbf1","#0f766e")+stat("run","play","شغال","#dcfce7","#15803d")+stat("idle","pause","متوقف","#fee2e2","#dc2626")+stat("done","check","مكتمل","#dbeafe","#2563eb")+'</div><h3 class="thtitle">خطوط الإنتاج</h3>');
 dash.onclick=function(e){var b=e.target.closest("[data-b]");if(b)go(b.getAttribute("data-b"))};
 home.insertBefore(dash,home.firstChild);
+function q1(s){return dash.querySelector(s)}
+function stats(){
+  var all=home.querySelectorAll("#cards .card").length,idle=home.querySelectorAll("#cards .card.st-idle").length,done=home.querySelectorAll("#cards .card.st-done").length;
+  var v={all:all,idle:idle,done:done,run:all-idle-done};
+  for(var k in v)set(q1('[data-k="'+k+'"]'),String(v[k]));
+  var d=new Date(),acc=$("#kpacc"),n=(acc&&acc.title)||"";
+  set(q1(".thhero h2"),(d.getHours()<12?"صباح الخير":"مساء الخير")+(n?"، "+n:""));
+  set(q1(".thhero p"),v.run?"عدد الوايندرات الشغالة دلوقتي: "+v.run+" من "+all:"مفيش وايندر شغال دلوقتي");
+  set(q1(".clk b"),clock.textContent);
+  set(q1(".clk small"),d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"}));
+}
 
 function set(e,v){if(e&&e.textContent!==v)e.textContent=v}
 function tick(){
@@ -44,6 +57,7 @@ function tick(){
     var tag=menu().querySelector(".tag"),type=tag?tag.textContent:"";acc.onclick();
     user.dataset.n=name;user.querySelector("i").textContent=name.charAt(0);user.querySelector("b").textContent=name;user.querySelector("small").textContent=type;
   }
+  stats();
   var c=$("#ntc");set(bell.querySelector("em"),c&&!c.classList.contains("hide")?c.textContent:"");
 }
 tick();setInterval(tick,1000);

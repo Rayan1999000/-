@@ -527,7 +527,7 @@ em.fin{font-size:11px!important}
   <button class="header-btn" id="menu" aria-label="القائمة"><i class="fas fa-bars"></i></button>
   <button type="button" class="header-btn" id="kpacc" aria-haspopup="true" aria-expanded="false"><i></i></button>
   <button class="header-btn" id="kpsearch" aria-label="بحث" title="بحث"><i class="fas fa-search"></i></button>
-  <div class="header-center"><h1 class="header-title"><i class="header-icon kmark" id="hicon"></i><span id="titleText">كراوية باك</span></h1></div>
+  <div class="header-center"><h1 class="header-title"><i class="fas fa-home header-icon" id="hicon"></i><span id="titleText">الرئيسية</span></h1></div>
   
   <button class="header-btn" id="homebtn" aria-label="الصفحة الرئيسية" onclick="document.querySelector('[data-pg=home]').click();window.scrollTo(0,0)"><i class="fas fa-home"></i></button>
 </header>
@@ -779,11 +779,9 @@ function openSb(){$("sb").classList.add("active");$("ov").classList.add("active"
 function closeSb(){$("sb").classList.remove("active");$("ov").classList.remove("active")}
 $("menu").onclick=openSb;$("sbx").onclick=closeSb;$("ov").onclick=closeSb;
 function setTitle(p){
-  var T={home:[CFG.app||"كراوية باك","chart-line"],nam:["تسمية الماكينات","pen"],set:["لوحة التحكم","cog"],mat:["خامات "+((ordById(matM)||{}).name||""),"boxes"],mach:[CFG.app||"كراوية باك","chart-line"],usr:["المستخدمين","users"]}[p]||[CFG.app||"كراوية باك","chart-line"];
+  var T={home:["الرئيسية","home"],nam:["تسمية الماكينات","pen"],set:["لوحة التحكم","cog"],mat:["خامات "+((ordById(matM)||{}).name||""),"boxes"],mach:["الرئيسية","home"],usr:["المستخدمين","users"]}[p]||["الرئيسية","home"];
   $("titleText").textContent=T[0];
-  var main=p==="home"||p==="mach",h=$("hicon");h.style.backgroundImage="";
-  if(main&&CFG.img){h.className="header-icon himg";h.style.backgroundImage="url("+CFG.img+")"}
-  else h.className=main?"header-icon kmark":"fas fa-"+T[1]+" header-icon";
+  var h=$("hicon");h.style.backgroundImage="";h.className="fas fa-"+T[1]+" header-icon";
 }
 function go(p){try{closeMd()}catch(e){}
   page=p;
@@ -5235,6 +5233,17 @@ html body #sb .kh-grp .sidebar-link:hover{background:#f4f7f9!important}
 html body #sb .kh-grp .sidebar-link i{width:36px;height:36px;line-height:36px;border-radius:11px!important;background:#f1f5f9!important;color:#475569!important;font-size:17px}
 html body:has(#pg_set:not(.hide)) #sb .kh-grp .sidebar-link{background:linear-gradient(135deg,#0d9488,#14b8a6)!important;color:#fff!important;box-shadow:0 10px 20px -10px rgba(13,148,136,.75)}
 html body:has(#pg_set:not(.hide)) #sb .kh-grp .sidebar-link i{background:rgba(255,255,255,.2)!important;color:#fff!important}
+</style>
+<style>
+/* أمر التشغيل على سطح المكتب */
+@media(min-width:900px){
+html body div#om:not(.hide)>div.osheet{max-width:min(1100px,94vw)!important;height:min(820px,100%)!important;font-size:16px}
+html body div#om #olist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+html body div#om #olist>*{min-width:0;margin:0}
+html body div#om #olist>.empty{grid-column:1/-1}
+html body div#om .osheet>.obody{padding:20px}
+html body div#om div#onm>div.onbox{max-width:620px!important}
+}
 </style>
 </body>
 </html>
