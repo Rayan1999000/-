@@ -111,10 +111,11 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
   var badge = btn.appendChild(el("b"));
   var box = el("div"); box.id = "kchat"; box.hidden = true;
   box.innerHTML = '<div class="kcwin" role="dialog" aria-label="المحادثات">' +
-    '<div class="kcside"><header><span class="kctt"><b>المحادثات</b></span><button type="button" id="kcfind" aria-label="بحث في المحادثات">' + LENS + '</button><button type="button" id="kcclean" aria-label="مسح الملفات القديمة" title="مسح الملفات القديمة">🧹</button><button type="button" id="kcnew" aria-label="مجموعة جديدة" title="مجموعة جديدة">＋</button><button type="button" class="kcmax" aria-label="تكبير" title="تكبير">⛶</button><button type="button" id="kcx" aria-label="إغلاق">✕</button></header><input id="kcq" class="kcs" type="search" placeholder="ابحث عن اسم أو رسالة" hidden><div id="kclist"></div></div>' +
+    '<div class="kcside"><header><span class="kctt"><b>المحادثات</b></span><button type="button" id="kcfind" aria-label="بحث في المحادثات">' + LENS + '</button><button type="button" id="kcnew" aria-label="مجموعة جديدة" title="مجموعة جديدة">＋</button><button type="button" class="kcmax" aria-label="تكبير" title="تكبير">⛶</button><button type="button" id="kcx" aria-label="إغلاق">✕</button></header><input id="kcq" class="kcs" type="search" placeholder="ابحث عن اسم أو رسالة" hidden><div id="kclist"></div></div>' +
     '<div class="kcmain"><header id="kchd"><button type="button" id="kcback" aria-label="رجوع">→</button><span id="kcav"></span><span class="kctt"><b id="kct"></b><span id="kcst"></span></span><button type="button" id="kcfind2" aria-label="بحث في الرسائل">' + LENS + '</button><button type="button" id="kcedit" aria-label="تعديل المجموعة">⚙</button><button type="button" class="kcmax" aria-label="تكبير" title="تكبير">⛶</button><button type="button" id="kcx2" aria-label="إغلاق">✕</button></header><input id="kcq2" class="kcs" type="search" placeholder="ابحث في الرسائل" hidden><div id="kcmsgs"></div>' +
     '<div id="kcbar"><label id="kcadd" aria-label="إرفاق صورة أو ملف">📎<input id="kcf" type="file" hidden></label><input id="kcin" type="text" maxlength="500" placeholder="اكتب رسالة" autocomplete="off"><button type="button" id="kcsend" aria-label="إرسال">' + svg("M21 3L2 11l7 2.500L11.500 21z") + '</button></div></div>' +
-    '<div id="kcge" hidden><header><button type="button" id="kcgx" aria-label="رجوع">→</button><span class="kctt"><b id="kcgt"></b><span id="kcgc"></span></span><button type="button" id="kcgdel" aria-label="حذف المجموعة" title="حذف المجموعة">🗑</button></header><div class="kcgb"><input id="kcgn" class="kcs" type="text" maxlength="40" placeholder="اسم المجموعة"><input id="kcgq" class="kcs" type="search" placeholder="ابحث عن شخص"><div id="kcgm"></div></div><div class="kcgf"><button type="button" id="kcgsave">حفظ المجموعة</button></div></div><div id="kcold" class="kcsheet" role="dialog" aria-label="مسح الملفات القديمة" hidden><div><b>مسح الملفات القديمة</b><span>الرسائل بتفضل، والصور والملفات بتتمسح نهائيًا</span><select id="kcage" aria-label="أقدم من"><option value="1">أقدم من شهر</option><option value="3" selected>أقدم من ٣ شهور</option><option value="6">أقدم من ٦ شهور</option><option value="12">أقدم من سنة</option><option value="0">كل الملفات</option></select><span id="kcoc" role="status"></span><p><button type="button" id="kcodel">مسح</button><button type="button" id="kcox">إغلاق</button></p></div></div><div id="kcask" class="kcsheet" role="alertdialog" aria-label="حذف المجموعة" hidden><div><b>تحذف المجموعة دي؟</b><span>هتختفي من عند كل الأعضاء</span><p><button type="button" id="kcyes">حذف المجموعة</button><button type="button" id="kcno">إلغاء</button></p></div></div></div>';
+    '<div id="kcge" hidden><header><button type="button" id="kcgx" aria-label="رجوع">→</button><span class="kctt"><b id="kcgt"></b><span id="kcgc"></span></span><button type="button" id="kcgdel" aria-label="حذف المجموعة" title="حذف المجموعة">🗑</button></header><div class="kcgb"><input id="kcgn" class="kcs" type="text" maxlength="40" placeholder="اسم المجموعة"><input id="kcgq" class="kcs" type="search" placeholder="ابحث عن شخص"><div id="kcgm"></div></div><div class="kcgf"><button type="button" id="kcgsave">حفظ المجموعة</button></div></div><div id="kcask" class="kcsheet" role="alertdialog" aria-label="حذف المجموعة" hidden><div><b>تحذف المجموعة دي؟</b><span>هتختفي من عند كل الأعضاء</span><p><button type="button" id="kcyes">حذف المجموعة</button><button type="button" id="kcno">إلغاء</button></p></div></div></div>';
+  css.textContent += "@media(min-width:900px){#kchat .kcwin:has(#kchd:not([hidden])) .kcside header :is(.kcmax,#kcx){display:none}}";
   document.body.appendChild(btn); document.body.appendChild(box);
   var $ = function (i) { return document.getElementById(i); };
   var open = null, who = "", shown = null, editing = null, pick = null;
@@ -127,7 +128,7 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
     badge.textContent = chats().reduce(function (a, n) { return a + unread(n); }, 0) || "";
     if (!box.hidden) draw();
   }
-  function reset() { open = shown = pick = null; $("kcge").hidden = true; $("kcask").hidden = true; $("kcold").hidden = true; ["kcq", "kcq2"].forEach(function (i) { $(i).value = ""; $(i).hidden = true; }); }
+  function reset() { open = shown = pick = null; $("kcge").hidden = true; $("kcask").hidden = true; ["kcq", "kcq2"].forEach(function (i) { $(i).value = ""; $(i).hidden = true; }); }
   function has(t, q) { return String(t).toLowerCase().indexOf(q) >= 0; }
   function text(m) { return m.f ? m.f.n : m.x; }
   function go(n) { pick = null; open = n; $("kcq2").value = ""; $("kcq2").hidden = true; draw(); }
@@ -154,7 +155,7 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
     var list = $("kcmsgs"), bottom = shown !== open || list.scrollHeight - list.scrollTop - list.clientHeight < 80, top = list.scrollTop;
     shown = open;
     box.firstChild.classList.toggle("on", !!open);
-    $("kcnew").hidden = $("kcclean").hidden = who !== "admin";
+    $("kcnew").hidden = who !== "admin";
     $("kchd").hidden = !open; $("kcbar").hidden = !open;
     $("kcedit").hidden = who !== "admin" || !/^g:/.test(open || "");
     drawList();
@@ -223,34 +224,6 @@ body.kbon #kchat{bottom:var(--kbh);padding:6px}#kchat[hidden],#kcbtn[hidden],#kc
     $(p[0]).onclick = function () { i.hidden = !i.hidden; i.value = ""; draw(); if (!i.hidden) i.focus(); };
     i.oninput = draw;
   });
-  // admin: delete old attachments (the id ends with the time it was sent)
-  var old = [];
-  function countOld() {
-    var months = +$("kcage").value, cut = new Date(), ask = countOld.n = (countOld.n || 0) + 1;
-    cut.setMonth(cut.getMonth() - months); old = []; $("kcodel").disabled = true; $("kcoc").textContent = "جاري الحساب…";
-    kvFile.list().then(function (ids) {
-      if (ask !== countOld.n) return;
-      old = ids.filter(function (i) { return !months || +i.slice(i.lastIndexOf("-") + 1) < cut.getTime(); });
-      $("kcoc").textContent = old.length ? "هيتمسح " + old.length.toLocaleString("ar-EG") + " من " + ids.length.toLocaleString("ar-EG") + " ملف" : "مفيش ملفات بالعمر ده";
-      $("kcodel").disabled = !old.length;
-    }).catch(function () { $("kcoc").textContent = "تعذر الاتصال، راجع النت"; });
-  }
-  function wipe(ids, done) {
-    if (!ids.length) return Promise.resolve(done);
-    var part = ids.slice(0, 50);
-    return kvFile.del(part).then(function (n) { part.forEach(function (i) { delete cache[i]; }); return wipe(ids.slice(50), done + n); });
-  }
-  $("kcclean").onclick = function () { if (who !== "admin") return; $("kcold").hidden = false; countOld(); };
-  $("kcage").onchange = countOld;
-  $("kcox").onclick = function () { $("kcold").hidden = true; };
-  $("kcodel").onclick = function () {
-    if (who !== "admin" || !old.length) return;
-    var b = $("kcodel");
-    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "اضغط تاني للتأكيد"; return void setTimeout(function () { delete b.dataset.sure; b.textContent = "مسح"; }, 4000); }
-    delete b.dataset.sure; b.textContent = "مسح"; b.disabled = true; $("kcoc").textContent = "جاري المسح…";
-    wipe(old, 0).then(function (n) { old = []; $("kcoc").textContent = "اتمسح " + n.toLocaleString("ar-EG") + " ملف"; shown = null; draw(); })
-      .catch(function () { $("kcoc").textContent = "المسح ما كملش، جرّب تاني"; });
-  };
   function send() {
     var x = $("kcin").value.trim();
     if (!x || !open || !me()) return;
