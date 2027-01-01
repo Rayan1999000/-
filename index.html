@@ -572,6 +572,7 @@ em.fin{font-size:11px!important}
   </section>
 
   <section class="pg hide" id="pg_set">
+    <div class="kh-head"><h2>الإعدادات</h2><p>إدارة النظام والبيانات</p></div>
     <div id="cptabs"></div>
     <div id="setf" data-tab="0"></div>
     <div id="cpusr"></div>
@@ -3018,8 +3019,8 @@ function manage(){
   var flt="";
   var fr="",fs="";
   function login(n,u){return n==="guest"?"—":u[n].login||n}
-  function item(n,u){var x=u[n]||{};
-    return '<tr'+(x.off?' class="off"':"")+'><td>'+b("open",n,esc2(name(n,u)),"um-link")+'<small>'+(n==="guest"?"من غير حساب":esc2(seen(n,u)))+'</small>'+(x.off?'<small><em>موقوف</em></small>':"")+'</td><td><bdi>'+esc2(login(n,u))+'</bdi></td><td>'+esc2(job(n,x))+'</td><td>'+(n==="admin"?"—":'<span class="um-acts">'+act("toggle",n,x.off?"play":"pause",x.off?"تشغيل الحساب":"إيقاف الحساب")+act("del",n,"trash-alt","حذف الحساب","um-del")+'</span>')+'</td></tr>'}
+  function item(n,u){var x=u[n]||{},nm=name(n,u);
+    return '<tr'+(x.off?' class="off"':"")+'><td class="kh-av">'+esc2(String(nm).charAt(0))+'</td><td class="kh-info">'+b("open",n,esc2(nm),"um-link")+'<small><bdi>@'+esc2(login(n,u))+'</bdi> · '+esc2(job(n,x))+'</small><small>'+(n==="guest"?"من غير حساب":esc2(seen(n,u)))+'</small>'+(x.off?'<em>موقوف</em>':"")+'</td><td class="kh-act">'+(n==="admin"?"":act("toggle",n,x.off?"play":"pause",x.off?"تشغيل الحساب":"إيقاف الحساب")+act("del",n,"trash-alt","حذف الحساب","um-del"))+'</td></tr>'}
   function act(a,n,i,t,c){return b(a,n,ic(i),c).replace("<button ",'<button title="'+t+'" aria-label="'+t+'" ')}
   function rows(){var u=users();
     var found=Object.keys(u).filter(function(n){var x=u[n]||{};return (!fr||job(n,x)===fr)&&(!fs||!!x.off===(fs==="off"))&&(name(n,u)+" "+login(n,u)).toLowerCase().indexOf(word)>=0});
@@ -5187,5 +5188,44 @@ html body #md#md#md #mdb .gac button.x{background:#fef2f2;color:#dc2626}
 </style>
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js"></script>
+<style id="hosp-shape">
+.kh-head{margin:4px 2px 12px}.kh-head h2{margin:0;font-size:1.25rem;font-weight:800}.kh-head p{margin:2px 0 0;font-size:.78rem;color:#64748b;font-weight:600}
+/* tabs */
+html body #cptabs{display:flex!important;flex-wrap:wrap;gap:4px;padding:5px;margin-bottom:16px;background:#fff;border:1px solid var(--line,#e2e8f0);border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+html body #cptabs button{flex:1 1 auto;width:auto;min-height:40px;margin:0;padding:9px 14px;border:0;border-radius:8px;box-shadow:none;font-size:.8rem;font-weight:700}
+html body #cptabs button:not(.on):not(.active):not([aria-selected="true"]){background:transparent;color:#64748b}
+html body #setf .cpsec{border-radius:14px;margin-bottom:16px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+html body #setf .cpsec summary{min-height:52px;padding:0 18px;font-size:.92rem;font-weight:800}
+html body #setf .cpsec>div{padding:6px 18px 18px}
+/* users */
+html body #cpusr .um-wrap{overflow:visible;border:0;background:none;box-shadow:none;max-height:none}
+html body #cpusr .um-wrap table{display:block;width:100%;min-width:0;border:0;background:none}
+html body #cpusr .um-wrap thead{display:none}
+html body #cpusr .um-wrap tbody{display:flex;flex-direction:column;gap:10px}
+html body #cpusr .um-wrap tr{display:flex;gap:12px;align-items:flex-start;padding:14px;background:#fff;border:1.5px solid var(--line,#e2e8f0);border-radius:12px;cursor:pointer}
+html body #cpusr .um-wrap td{display:block;height:auto;padding:0;border:0;background:none;box-shadow:none;text-align:start;white-space:normal}
+html body #cpusr td.kh-av{flex:0 0 44px;height:44px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac,#0f766e),var(--ac2,#14b8a6));color:#fff;font-weight:800;font-size:17px}
+html body #cpusr td.kh-info{flex:1;min-width:0;overflow-wrap:anywhere}
+html body #cpusr .kh-info .um-link{display:block;width:auto;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#0f172a;font-size:.86rem;font-weight:800;text-align:start}
+html body #cpusr .kh-info small{display:block;font-size:.72rem;color:#64748b;font-weight:600}
+html body #cpusr .kh-info em{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:99px;background:#fef2f2;color:#dc2626;font-style:normal;font-size:.68rem;font-weight:800}
+html body #cpusr td.kh-act{display:flex;gap:6px}
+/* popups: same shell as the hospital app */
+html body :is(#pm,#pick,#fm,#oedm,#pwm,#kpask,#dtask,.md,.ac-ed){padding:16px;background:rgba(15,23,42,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+html body.kpon #pm{padding-bottom:250px}
+html body :is(#pm .pmsheet,#pick .pkbox,#fm .pkbox,#oedm>form,#pwm>*,#kpask>*,#dtask>div,.md>.mdc,.ac-ed>.ac-card){width:100%;max-width:720px!important;max-height:96vh;margin:auto;border:1px solid var(--line,#e2e8f0);border-radius:14px!important;box-shadow:0 24px 60px rgba(15,23,42,.28)!important}
+html body :is(#askr,#asko)>.mdc{max-width:420px!important}
+html body #pm .pmhead{background:#fff;color:#0f172a;border-bottom:1px solid #eef2f6;padding:0 20px;font-size:.95rem;font-weight:800;z-index:2}
+html body #pm #pmx{background:#f1f5f9;color:#334155}
+html body #pm .pmbody{padding:14px}
+html body :is(#pick #pk_t,#fm #fm_t,#oedm form>b){display:block;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid #eef2f6;text-align:start;font-size:.98rem;font-weight:800}
+html body .ac-ed header{position:sticky;top:0;z-index:2;background:#fff;color:#0f172a;border-bottom:1px solid #eef2f6;padding:16px 20px;display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center}
+html body .ac-ed header :is(b,small){color:inherit}
+html body .ac-ed .ac-x{background:#f1f5f9;color:#334155}
+html body .ac-ed section{padding:14px}
+html body .ac-ed footer{position:sticky;bottom:0;background:#fcfdfe;border-top:1px solid #eef2f6;padding:14px 20px}
+html body .ac-ed footer>div{display:flex;gap:8px;justify-content:flex-end}
+html body .ac-ed footer button{flex:0 0 auto;width:auto;min-width:110px}
+</style>
 </body>
 </html>
