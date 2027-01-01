@@ -539,13 +539,12 @@ em.fin{font-size:11px!important}
   <nav class="sidebar-nav">
     <div class="sidebar-links">
       <button class="sidebar-link" data-pg="home"><i class="fas fa-home"></i> الرئيسية</button>
-      <button class="sidebar-link" data-go="kpacc"><i class="fas fa-key"></i> تغيير كلمة المرور</button>
-      <button class="sidebar-link" data-go="ntbtn"><i class="fas fa-bell"></i> الإشعارات</button>
-      <button class="sidebar-link" data-go="ordbtn"><i class="fas fa-clipboard-list"></i> أمر التشغيل</button>
+                  <button class="sidebar-link" data-go="ordbtn"><i class="fas fa-clipboard-list"></i> أمر التشغيل</button>
       <button class="sidebar-link" data-go="plbtn"><i class="fas fa-history"></i> سجل الإنتاج</button>
       <button class="sidebar-link" data-go="scbtn"><i class="fas fa-recycle"></i> الاسكراب</button>
       <button class="sidebar-link" data-go="calcbtn"><i class="fas fa-calculator"></i> الحاسبة</button>
       <button class="sidebar-link" data-go="pmbtn"><i class="fas fa-stopwatch"></i> حاسبة استنتاج الإنتاج</button>
+      <button class="sidebar-link" data-go="setbtn"><i class="fas fa-cog"></i> الإعدادات</button>
       
     </div>
   </nav>
@@ -2837,7 +2836,7 @@ function box(id){var d=document.createElement("div");d.id=id;$("kpbody").innerHT
 function screen(title,sub,body){
   var d=box("auth");
   var full=/id="(ago|rgo|cok|rgs)"/.test(body)||!role||title==="تأمين حساب المدير";if(full)d.className="full";
-  d.innerHTML='<form novalidate><header>'+logo()+(full?'<strong>'+esc2(CFG.app||"كراوية باك")+'</strong>':"")+'<b>'+title+'</b><small>'+sub+'</small></header><section>'+body+'<p id="ae" role="alert"></p></section></form>';
+  d.innerHTML='<form novalidate><header>'+logo()+(full?'<strong>'+esc2(CFG.app||"كراوية باك")+'</strong>':"")+'<b>'+title+'</b><small>'+sub+'</small></header><section><p id="ae" role="alert"></p>'+body+'</section></form>';
   d.querySelector("form").onsubmit=function(e){e.preventDefault()};
   [].forEach.call(d.querySelectorAll("[data-eye]"),function(b){b.onclick=function(){var x=b.previousElementSibling;x.type=x.type==="password"?"text":"password";b.classList.toggle("on",x.type==="text")}});
   return d;
@@ -3193,7 +3192,7 @@ sp.onclick=function(e){var b=e.target.closest("[data-r]");if(b){var x=found[b.da
   var id=b.dataset.go;$("sbx").click();
   setTimeout(function(){if(id==="kpacc")window.kpGoAcc();else $(id).click()},0);
 }});
-$("menu").addEventListener("click",function(){[].forEach.call(document.querySelectorAll("[data-go]"),function(b){b.style.display=getComputedStyle($(b.dataset.go)).display==="none"?"none":""})});
+$("menu").addEventListener("click",function(){[].forEach.call(document.querySelectorAll("[data-go]"),function(b){b.style.display=(b.dataset.go==="setbtn"?document.body.classList.contains("noset"):getComputedStyle($(b.dataset.go)).display==="none")?"none":""})});
 /* account menu in the header */
 var am=document.createElement("div");am.id="kpmenu";am.setAttribute("role","menu");am.className="hide";document.body.appendChild(am);
 function amShow(on){am.classList.toggle("hide",!on);$("kpacc").setAttribute("aria-expanded",on)}
@@ -5227,5 +5226,6 @@ html body .ac-ed footer{position:sticky;bottom:0;background:#fcfdfe;border-top:1
 html body .ac-ed footer>div{display:flex;gap:8px;justify-content:flex-end}
 html body .ac-ed footer button{flex:0 0 auto;width:auto;min-width:110px}
 </style>
+<style id="hosp-err">html body p#ae{display:block!important;box-sizing:border-box;width:100%;min-height:0!important;margin:0 0 12px!important;padding:10px 14px!important;background:#fef2f2!important;color:#b91c1c!important;border:1px solid #fecaca!important;border-radius:10px!important;font-size:12.5px!important;font-weight:600!important;text-align:start!important}html body p#ae:empty{display:none!important}</style>
 </body>
 </html>
