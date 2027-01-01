@@ -6,6 +6,14 @@
 document.addEventListener("DOMContentLoaded",function(){setTimeout(show,60)});setTimeout(show,8000)})();</script>
 <script src="config.js"></script>
 <script src="cloud.js"></script>
+<script>/* index.html opened on its own (no cloud.js): keep pictures in this browser so adding them still works */
+if(!window.kvImages)window.kvImages={
+get:function(id){var v=localStorage.getItem("img:"+JSON.stringify(id));return{result:v?JSON.parse(v).val:undefined}},
+put:function(val,id){localStorage.setItem("img:"+JSON.stringify(id),JSON.stringify({val:val}));return{}},
+delete:function(id){localStorage.removeItem("img:"+JSON.stringify(id));return{}},
+getAllKeys:function(){return{result:Object.keys(localStorage).filter(function(k){return k.indexOf("img:")===0}).map(function(k){return JSON.parse(k.slice(4))})}},
+getAll:function(){var s=this;return{result:s.getAllKeys().result.map(function(i){return s.get(i).result})}},
+clear:function(){var s=this;s.getAllKeys().result.forEach(function(i){s.delete(i)});return{}}};</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -1557,23 +1565,37 @@ function plShow(){
   var L=plData.filter(function(d){return (f==="del"?d.o.del:!d.o.gone&&(f==="all"||(f==="done")===d.done))&&($("plp").value==="all"||inR(d.t)||d.rows.some(function(r){return inR(r.e.t)}))&&q.every(function(w){return d.q.indexOf(w)>=0})});
   L.sort(function(x,y){return so==="mc"?x.mc.localeCompare(y.mc,"ar",{numeric:true})||y.t-x.t:so==="old"?x.t-y.t:y.t-x.t});
   var T={k:0,g:0,s:0};L.forEach(function(d){T.k+=d.gkg;T.g+=d.good;T.s+=d.skg});
-  var sum=L.length?'<div class="plsum"><span><b>'+f1(T.k)+'</b>كجم إنتاج</span><span><b>'+T.g+'</b>رول سليم</span><span class="s"><b>'+f1(T.s)+'</b>كجم اسكراب</span></div>':'';
-  var cards=L.map(function(d){
-    var pc=oPct(d.o),done=d.o.req*pc/100,now=d.o.done;M.forEach(function(S){if(S&&S.oid===d.o.id)now+=(S.wt||0)-(S.cred||0)});var over=now-d.o.req;
-    return '<div class="plc plx'+(d.done?' full':'')+(d.o.del?' gone':'')+'" data-o="'+d.o.id+'"><button type="button" class="pldet"><span class="pxh"><span class="pxn"><strong>'+esc(d.o.name)+'</strong><small>'+esc(d.mc||"-")+' · '+d.date+(d.o.del?' · محذوف':'')+'</small></span><em>'+pc+'%</em></span><span class="pxbar"><i style="width:'+Math.min(100,pc)+'%"></i></span><span class="pxq"><span><b>'+f1(now)+'</b> من '+f1(d.o.req)+' كجم</span>'+(over>0?'<u>زيادة '+f1(over)+'</u>':'<u class="l">فاضل '+f1(-over)+'</u>')+'</span><span class="pxf"><span><i class="fas fa-toilet-paper"></i> '+d.good+' رول</span><span><i class="fas fa-recycle"></i> '+f1(d.skg)+' كجم اسكراب</span><i class="fas fa-chevron-left"></i></span></button></div>'}).join("");
-  $("plb").innerHTML=cards?sum+cards:
+  var names=[];for(var i=0;i<M.length/2;i++)names.push("ماكينة "+(i+1));
+  L.forEach(function(d){if(d.mc&&names.indexOf(d.mc)<0)names.push(d.mc)});
+  if(plMc&&names.indexOf(plMc)<0)plMc="";
+  var chips='<div class="plmcs">'+[""].concat(names).map(function(n){return '<button type="button" class="plmc" data-mc="'+esc(n)+'" aria-pressed="'+(plMc===n)+'">'+esc(n||"الكل")+'</button>'}).join("")+'</div>';
+  var list=L.filter(function(d){return !plMc||d.mc===plMc});
+  var cards=L.length?chips+(list.map(function(d){
+    var pc=oPct(d.o);
+    return '<div class="plc plw'+(d.done?' full':'')+(d.o.del?' gone':'')+'" data-o="'+d.o.id+'"><button type="button" class="pldet"><span class="oico"><i class="fas fa-toilet-paper"></i></span><b class="omc">'+esc(d.mc||"-")+'</b><span class="oname"><i class="fas fa-clipboard-list"></i><strong>'+esc(d.o.name)+'</strong></span><em>'+(d.o.del?"محذوف":pc+"%")+'</em><span class="go"><i class="fas fa-list-ul"></i> التفاصيل</span></button></div>'}).join("")||'<div class="empty">مفيش أوامر للماكينة دي</div>'):'';
+  $("plb").innerHTML=cards?cards:
     '<div class="empty">'+(plData.length?"مفيش نتيجة، جرّب كلمة تانية أو اختار «الكل»":"مفيش أوامر تشغيل لسه، ضيف أمر من زر أمر التشغيل")+'</div>';
 }
+/* edit / delete from the rolls and scrap tables (same logic as the order log) */
+var gRet=null,gCur=null;
+function gAct(d,r){gCur=d;return plAdm()?'<td class="gac"><button type="button" data-ge="'+d.rows.indexOf(r)+'" aria-label="تعديل" title="تعديل"><i class="fas fa-pen"></i></button><button type="button" class="x" data-gx="'+d.rows.indexOf(r)+'" aria-label="حذف" title="حذف"><i class="fas fa-trash-alt"></i></button></td>':''}
+document.getElementById("mdb").addEventListener("click",function(ev){
+  var b=ev.target.closest("[data-ge],[data-gx]");if(!b||!plAdm()||!gCur)return;ev.stopPropagation();
+  var d=gCur,row=d.rows[+(b.getAttribute("data-ge")||b.getAttribute("data-gx"))],ret={id:d.o.id,s:!!row.s};
+  if(b.hasAttribute("data-ge")){plEditRow(row);gRet=ret}
+  else askDel("تحذف الرول ده من السجل؟",function(){plApply(row,null);gRet=ret;plDone()});
+});
+function gSum(a,bad){return '<div class="gsum'+(bad?' bad':'')+'">'+a.map(function(x){return '<span><small>'+x[1]+'</small><b><bdi dir="ltr">'+x[0]+'</bdi></b></span>'}).join("")+'</div>'}
 function plGood(d){
   mdK="x";mdI=-1;$("mdt").textContent="الرولات السليمة "+d.o.name;
   var L=d.rows.filter(function(r){return !r.s});
-  $("mdb").innerHTML=(L.length?'<p><b>'+L.length+' رول · '+kg(L.reduce(function(t,r){return t+(+r.e.n||0)},0))+' · <bdi dir="ltr">'+f1(d.m)+' m</bdi></b></p>':'')+(L.map(function(r){var e=r.e;return '<div class="pll"><time>'+plDay(e.t)+'<br>'+tmf(e.t)+'</time><div><b>رول سليم '+(e.cut?'<i class="fas fa-cut cutm" title="رول مقصوص"></i> ':'')+'· ويندر '+((e.u&1)+1)+(e.by?' · '+esc(e.by):'')+'</b><small>'+esc(d.mc)+'<br><bdi dir="ltr">'+f1(+e.l||0)+' m</bdi> · '+kg(+e.n||0)+'</small></div></div>'}).join("")||'<div class="empty">لسه مفيش رولات سليمة على الأمر ده</div>');
+  $("mdb").innerHTML=(L.length?gSum([[L.length,"رول سليم"],[kg(L.reduce(function(t,r){return t+(+r.e.n||0)},0)),"إجمالي الوزن"],[f1(d.m)+" m","إجمالي الطول"]]):'')+(L.length?'<div class="gtw"><table class="gtb"><thead><tr>'+(plAdm()?'<th>#</th><th>إجراء</th>':'<th>#</th>')+'<th>التاريخ</th><th>الوقت</th><th>الماكينة</th><th>ويندر</th><th>الوزن</th><th>الطول</th><th>بواسطة</th></tr></thead><tbody>'+L.map(function(r,i){var e=r.e;return '<tr><td>'+(L.length-i)+(e.cut?' <i class="fas fa-cut cutm" title="رول مقصوص"></i>':'')+'</td>'+gAct(d,r)+'<td>'+plDay(e.t)+'</td><td>'+tmf(e.t)+'</td><td>'+esc(d.mc)+'</td><td>'+((e.u&1)+1)+'</td><td><b>'+kg(+e.n||0)+'</b></td><td><bdi dir="ltr">'+f1(+e.l||0)+' m</bdi></td><td>'+esc(e.by||"-")+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">لسه مفيش رولات سليمة على الأمر ده</div>');
   $("md").classList.remove("hide");
 }
 function plScrap(d){
   mdK="x";mdI=-1;$("mdt").textContent="اسكراب "+d.o.name;
-  var L=d.rows.filter(function(r){return r.s});
-  $("mdb").innerHTML=L.map(function(r){var e=r.e;return '<div class="pll bad"><time>'+plDay(e.t)+'<br>'+tmf(e.t)+'</time><div><b>'+esc(e.r||"من غير سبب")+'</b><small>'+esc(d.mc)+' · ويندر '+((e.u&1)+1)+(e.by?' · '+esc(e.by):'')+'<br>'+(+e.l>0?'<bdi dir="ltr">'+f1(+e.l)+' m</bdi> · ':'')+kg(+e.n||0)+'</small></div></div>'}).join("")||'<div class="empty">مفيش اسكراب على الأمر ده</div>';
+  var L=d.rows.filter(function(r){return r.s}),sm=function(k){return L.reduce(function(t,r){return t+(+r.e[k]||0)},0)};
+  $("mdb").innerHTML=L.length?gSum([[L.length,"مرة اسكراب"],[kg(sm("n")),"إجمالي الوزن"],[f1(sm("l"))+" m","إجمالي الطول"]],1)+'<div class="gtw bad"><table class="gtb"><thead><tr>'+(plAdm()?'<th>#</th><th>إجراء</th>':'<th>#</th>')+'<th>التاريخ</th><th>الوقت</th><th>السبب</th><th>الوزن</th><th>الطول</th><th>الماكينة</th><th>ويندر</th><th>بواسطة</th></tr></thead><tbody>'+L.map(function(r,i){var e=r.e;return '<tr><td>'+(L.length-i)+'</td>'+gAct(d,r)+'<td>'+plDay(e.t)+'</td><td>'+tmf(e.t)+'</td><td>'+esc(e.r||"من غير سبب")+'</td><td><b>'+kg(+e.n||0)+'</b></td><td>'+(+e.l>0?'<bdi dir="ltr">'+f1(+e.l)+' m</bdi>':'-')+'</td><td>'+esc(d.mc)+'</td><td>'+((e.u&1)+1)+'</td><td>'+esc(e.by||"-")+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">مفيش اسكراب على الأمر ده</div>';
   $("md").classList.remove("hide");
 }
 $("plb").addEventListener("click",function(e){var g=e.target.closest("[data-gd]");if(!g&&!e.target.closest("[data-sc]"))return;var d=plData.filter(function(x){return x.o.id===plO})[0];if(d)(g?plGood:plScrap)(d)});
@@ -1606,14 +1628,18 @@ function plHero(d){
 function plDetail(d){
   var day="",D=[],h='<div class="plact"><button type="button" id="plback"><i class="fas fa-arrow-right"></i> كل الأوامر</button>'+plTools(d)+'<button type="button" class="plph hide" data-g="'+d.o.id+'"></button></div>'+plHero(d);
   var fold=function(k,ic,t,n,x){return '<details class="pfold" data-f="'+esc(d.o.id+'|'+k)+'"'+(plF[d.o.id+'|'+k]?' open':'')+'><summary><i class="fas fa-'+ic+'"></i><b>'+t+'</b>'+(n?'<em>'+n+'</em>':'')+'</summary><div class="pfb">'+x+'</div></details>'};
-  h+=fold("g","toilet-paper","الرولات والأوزان","",plGrid(d))+fold("m","boxes","الخامات","",plMats(d.o.id).replace(/^<h4>.*?<\/h4>/,""));
+  h+='<div class="pltabs">'+[["s","ملخص"],["p","الإنتاج"],["m","الخامات"]].map(function(t){return '<button type="button" class="pltab" data-tab="'+t[0]+'" aria-pressed="'+(plTab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
+  if(plTab==="s")return h+plGrid(d);
+  if(plTab==="m")return h+plMats(d.o.id).replace(/^<h4>.*?<\/h4>/,"");
   d.rows.forEach(function(r,i){
     var k=plDay(r.e.t);if(k!==day){day=k;D.push({k:k,n:0,h:""})}D[D.length-1].n++;
     D[D.length-1].h+='<div class="plrow'+(r.s?' bad':'')+'"><i class="fas fa-'+(r.s?'recycle':'check')+'"></i><div><b>'+(r.s?"اسكراب":"رول سليم")+(r.e.cut?' <i class="fas fa-cut cutm" title="رول مقصوص"></i>':'')+' · ويندر '+((r.e.u&1)+1)+'</b><small><bdi dir="ltr">'+f1(+r.e.l||0)+' m</bdi> · '+kg(+r.e.n||0)+(r.e.r?' · '+esc(r.e.r):'')+'</small></div><time>'+tmf(r.e.t)+'</time>'+(plAdm()?'<button type="button" class="pled" data-er="'+i+'">تعديل</button>':'')+'</div>'});
   D.forEach(function(x){h+=fold(x.k,"calendar-day",x.k,x.n,x.h)});
   return h+(d.rows.length?'':'<div class="empty">لسه محصلش إنتاج على الأمر ده</div>');
 }
-var plF={};
+var plF={},plTab="s",plMc="";
+document.getElementById("plb").addEventListener("click",function(e){var t=e.target.closest(".plmc");if(t){e.stopPropagation();plMc=t.getAttribute("data-mc");plShow()}});
+document.getElementById("plb").addEventListener("click",function(e){var t=e.target.closest(".pltab");if(t){e.stopPropagation();plTab=t.getAttribute("data-tab");plShow()}});
 document.getElementById("plb").addEventListener("toggle",function(e){var f=e.target.getAttribute("data-f");if(f)plF[f]=e.target.open},true);
 var gvA=[],gvI=0,gvX=0;
 function plPics(){
@@ -1645,12 +1671,13 @@ function plTools(d){
   return '<div class="pltools">'+(d.o.del?'<button type="button" class="m" data-rs="1">استرجاع أمر التشغيل</button>':'')+'<button type="button" data-eo="1">تعديل البيانات</button></div>';
 }
 function plForm(title,html,onSave,onDel){
+  gRet=null;
   mdK="x";mdI=-1;$("mdt").textContent=title;
   $("mdb").innerHTML='<div class="plf">'+html+'<p class="err" id="plfe"></p><button type="button" class="m" id="plfs">حفظ</button>'+(onDel?'<button type="button" class="red" id="plfd">حذف الرول من السجل</button>':'')+'</div>';
   $("md").classList.remove("hide");
   $("plfs").onclick=onSave;if(onDel)$("plfd").onclick=onDel;
 }
-function plDone(){$("md").classList.add("hide");drawProd()}
+function plDone(){$("md").classList.add("hide");drawProd();var r=gRet;gRet=null;if(r){var d=plData.filter(function(x){return x.o.id===r.id})[0];if(d)(r.s?plScrap:plGood)(d)}}
 function plEditOrder(o){
   plForm("تعديل أمر التشغيل",'<label>اسم الأمر<input id="plf_n" type="text" value="'+esc(o.name).replace(/"/g,"&quot;")+'"></label><label>الوزن المطلوب (KG)<input id="plf_q" type="number" inputmode="decimal" value="'+o.req+'"></label>',function(){
     var n=$("plf_n").value.trim(),q=parseFloat($("plf_q").value);
@@ -2751,7 +2778,7 @@ Storage.prototype.setItem=function(k,v){if(this===localStorage&&viewOnly())retur
 Storage.prototype.removeItem=function(k){if(this===localStorage&&viewOnly())return;rawDel.call(this,k)};
 ["put","add","delete","clear"].forEach(function(n){var f=IDBObjectStore.prototype[n];IDBObjectStore.prototype[n]=function(){if(viewOnly())throw new Error("view only");return f.apply(this,arguments)}});
 
-var OK="#spct,#netst,#helpbtn,#help,#tour,#picsrc,#fsh,#ntdr,#ntbar button,#nt .ntabs button,#rpopen,#rp button,#rp input,#kpask,#menu,#homebtn,#back,#lsbtn,#ntbtn,#plbtn,#scbtn,.sidebar-link,.sidebar-overlay,.mdh button,#pwm,#kpsearch,#kpsp,#kpnav,#kpacc,#kpmenu,#kcbtn,#kchat,#pg_usr,#usr,#auth,#kb,#kp,#setbtn,#cptabs,#setf .cpsec:first-of-type .cpgrp>h4,#cpms summary";
+var OK="#plb .plmc,#plb .pltab,#plb .pfold summary,#spct,#netst,#helpbtn,#help,#tour,#picsrc,#fsh,#ntdr,#ntbar button,#nt .ntabs button,#rpopen,#rp button,#rp input,#kpask,#menu,#homebtn,#back,#lsbtn,#ntbtn,#plbtn,#scbtn,.sidebar-link,.sidebar-overlay,.mdh button,#pwm,#kpsearch,#kpsp,#kpnav,#kpacc,#kpmenu,#kcbtn,#kchat,#pg_usr,#usr,#auth,#kb,#kp,#setbtn,#cptabs,#setf .cpsec:first-of-type .cpgrp>h4,#cpms summary";
 var CLOSE='[aria-label="إغلاق"],.mx,.pkx,[data-a="close"],[data-a="x"],#cancel,#plback,#asko_x,#askr_n,#sno,#igv,.mtabs button';
 function allowed(e){
   if(role==="admin")return true;var t=e.target;if(!t||!t.closest)return true;
@@ -5073,6 +5100,85 @@ html body div#pl#pl#pl.md div.mdc #plb .plx u{margin-inline-start:auto;text-deco
 html body div#pl#pl#pl.md div.mdc #plb .plx u.l{color:#64748b}
 html body div#pl#pl#pl.md div.mdc #plb .plx .pxf{margin-top:8px;padding-top:7px;border-top:1px dashed #e2e8f0}
 html body div#pl#pl#pl.md div.mdc #plb .plx .pxf>i{margin-inline-start:auto;color:#94a3b8}
+</style>
+<style id="v103-struct">
+html body div#pl#pl#pl.md div.mdc #plb .plgrp{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 6px}
+html body div#pl#pl#pl.md div.mdc #plb .plgrp b{font-size:.84rem;color:var(--ac,#0f766e)}
+html body div#pl#pl#pl.md div.mdc #plb .plgrp small{font-size:.68rem;color:#64748b}
+html body div#pl#pl#pl.md div.mdc #plb .pltabs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 0 8px;padding:3px;border-radius:12px;background:#f1f5f9}
+html body div#pl#pl#pl.md div.mdc #plb .pltab{width:auto;height:34px;min-height:34px;margin:0;padding:0;border:0;border-radius:9px;background:none;color:#475569;font:inherit;font-size:.78rem;font-weight:700}
+html body div#pl#pl#pl.md div.mdc #plb .pltab[aria-pressed="true"]{background:#fff!important;color:var(--ac,#0f766e)!important;box-shadow:0 1px 4px rgba(15,23,42,.14)}
+html body #md#md#md #mdb .pll{display:flex;gap:10px;margin:0 0 6px;padding:9px 10px;background:#fff;border:1px solid #e5e9f0;border-inline-start:3px solid var(--ac,#0f766e);border-radius:12px;box-shadow:none}
+html body #md#md#md #mdb .pll.bad{border-inline-start-color:#dc2626}
+html body #md#md#md #mdb .pll time{flex:none;order:2;margin-inline-start:auto;font-size:.66rem;color:#94a3b8}
+html body #md#md#md #mdb .pll b{display:block;font-size:.8rem}
+html body #md#md#md #mdb .pll small{font-size:.7rem;color:#64748b}
+</style>
+<style id="v104-table">
+html body div#pl#pl#pl.md div.mdc #plb .pltw{overflow-x:auto;border:1px solid #dbe3ea;border-radius:12px;background:#fff}
+html body div#pl#pl#pl.md div.mdc #plb .pltb{width:100%;border-collapse:collapse;font-size:.74rem;font-variant-numeric:tabular-nums;color:#0f172a}
+html body div#pl#pl#pl.md div.mdc #plb .pltb :is(th,td){padding:9px 4px;text-align:center;border-bottom:1px solid #e8edf2}
+html body div#pl#pl#pl.md div.mdc #plb .pltb tr>:first-child{text-align:start;padding-inline-start:9px}
+html body div#pl#pl#pl.md div.mdc #plb .pltb thead th{background:var(--ac,#0f766e);color:#fff;font-size:.68rem;font-weight:700;border:0}
+html body div#pl#pl#pl.md div.mdc #plb .pltb small{display:block;font-size:.58rem;font-weight:500;opacity:.75}
+html body div#pl#pl#pl.md div.mdc #plb .pltb tr.g th{background:#eef6f5;color:var(--ac,#0f766e);font-size:.72rem;text-align:start}
+html body div#pl#pl#pl.md div.mdc #plb .pltb tr.plc{display:table-row!important;cursor:pointer}
+html body div#pl#pl#pl.md div.mdc #plb .pltb tr.plc:nth-child(odd){background:#f8fafc}
+html body div#pl#pl#pl.md div.mdc #plb .pltb tr.plc:active{background:#e6f7f4}
+html body div#pl#pl#pl.md div.mdc #plb .pltb tbody tr.plc th{font-weight:800;max-width:90px;overflow-wrap:anywhere}
+html body div#pl#pl#pl.md div.mdc #plb .pltb em{font-style:normal;font-weight:800;color:var(--ac,#0f766e)}
+html body div#pl#pl#pl.md div.mdc #plb .pltb tr.full em{color:#dc2626}
+html body div#pl#pl#pl.md div.mdc #plb .pltb tfoot :is(th,td){background:#f1f5f9;font-weight:800;border:0}
+html body div#pl#pl#pl.md div.mdc #plb .pltb thead small{color:#fff!important;opacity:.8}
+</style>
+<style id="v106">
+html body div#pl#pl#pl.md div.mdc #plb .plmcs{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;scrollbar-width:none}
+html body div#pl#pl#pl.md div.mdc #plb .plmc{flex:1 0 auto;width:auto;height:34px;min-height:34px;margin:0;padding:0 14px;border:1px solid #e5e9f0;border-radius:99px;background:#fff;color:#475569;font:inherit;font-size:.76rem;font-weight:700;white-space:nowrap}
+html body div#pl#pl#pl.md div.mdc #plb .plmc[aria-pressed="true"]{background:var(--ac,#0f766e)!important;border-color:var(--ac,#0f766e)!important;color:#fff!important}
+html body div#pl#pl#pl.md div.mdc #plb .plc.plw{display:block;margin:0 0 8px;padding:0;background:#fff;border:1px solid #e5e9f0;border-radius:14px}
+html body div#pl#pl#pl.md div.mdc #plb .plw .pldet{display:flex;align-items:center;gap:8px;width:100%;height:auto;margin:0;padding:14px 10px;border:0;background:none;color:#0f172a;font:inherit;white-space:nowrap;text-align:start}
+html body div#pl#pl#pl.md div.mdc #plb .plw .oico{flex:none;color:var(--ac,#0f766e)}
+html body div#pl#pl#pl.md div.mdc #plb .plw .omc{flex:none;font-size:.85rem}
+html body div#pl#pl#pl.md div.mdc #plb .plw .oname{min-width:0;display:flex;align-items:center;gap:4px;color:var(--ac,#0f766e);font-size:.75rem}
+html body div#pl#pl#pl.md div.mdc #plb .plw .oname strong{overflow:hidden;text-overflow:ellipsis;color:#0f172a;font-size:.82rem}
+html body div#pl#pl#pl.md div.mdc #plb .plw em{flex:none;font-style:normal;font-weight:800;font-size:.76rem;color:#16a34a}
+html body div#pl#pl#pl.md div.mdc #plb .plw.full em,html body div#pl#pl#pl.md div.mdc #plb .plw.gone em{color:#dc2626}
+html body div#pl#pl#pl.md div.mdc #plb .plw .go{flex:none;margin-inline-start:auto;color:var(--ac,#0f766e);font-size:.74rem;font-weight:700}
+html body #md#md#md #mdb .gtw{overflow-x:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;border:1px solid #dbe3ea;border-radius:12px;background:#fff}
+html body #md#md#md #mdb .gtb{width:max-content;min-width:100%;border-collapse:collapse;font-size:.76rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+html body #md#md#md #mdb .gtb :is(th,td){padding:9px 12px;text-align:center;border-bottom:1px solid #e8edf2}
+html body #md#md#md #mdb .gtb th{background:var(--ac,#0f766e);color:#fff;font-size:.7rem}
+html body #md#md#md #mdb .gtb tbody tr:nth-child(even){background:#f8fafc}
+</style>
+<style id="v107">
+html body div#pl#pl#pl.md div.mdc #plb .plhs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important}
+html body div#pl#pl#pl.md div.mdc #plb .plhs>span{margin:0!important}
+</style>
+<style id="v109">
+html body #md#md#md #mdb .gsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
+html body #md#md#md #mdb .gsum span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:1px solid #e5e9f0;border-radius:12px;background:#f8fafc}
+html body #md#md#md #mdb .gsum small{font-size:.66rem;color:#64748b}
+html body #md#md#md #mdb .gsum b{font-size:.92rem;color:#0f172a;white-space:nowrap}
+html body #md#md#md #mdb .gsum.bad span{background:#fef2f2;border-color:#fecaca}
+html body #md#md#md #mdb .gsum.bad b{color:#b91c1c}
+html body #md#md#md #mdb .gtw.bad .gtb th{background:#b91c1c}
+</style>
+<style id="v110">
+html body #md#md#md #mdb .gtb td.gac{padding:5px 6px}
+html body #md#md#md #mdb .gac button{display:inline-grid;place-items:center;width:32px;height:32px;min-width:32px;min-height:32px;margin:0 2px;padding:0;border:0;border-radius:9px;background:#e6f7f4;color:var(--ac,#0f766e);font-size:.78rem}
+html body #md#md#md #mdb .gac button.x{background:#fef2f2;color:#dc2626}
+</style>
+<style id="v111-desktop">
+@media (min-width:1024px){
+ html body{padding:0 250px 0 0!important}
+ html body nav.bbar,html body #ov,html body #sbx,html body #menu{display:none!important}
+ html body aside#sb.sidebar{right:0!important;left:auto!important;top:0!important;bottom:0!important;height:100%!important;width:250px!important;transform:none!important;visibility:visible!important;opacity:1!important;z-index:40!important;box-shadow:none!important;border-inline-start:0;border-left:1px solid #e5e9f0;border-radius:0!important}
+ html body .page-container,html body header.main-header{width:calc(100% - 32px)!important;max-width:1500px!important;margin-inline:auto!important;box-sizing:border-box}
+ html body #cards.machines-container{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;width:100%!important;max-width:none!important;padding-inline:0!important}
+ html body #cards.machines-container>*{margin:0!important;min-width:0;width:auto!important;max-width:none!important}
+ html body #kcbtn{bottom:16px!important;left:16px!important}
+ html body #netst{bottom:16px!important;left:84px!important;right:auto!important}
+}
 </style>
 </body>
 </html>

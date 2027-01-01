@@ -44,8 +44,31 @@
     document.body ? show() : addEventListener("DOMContentLoaded", show);
   }
   // one "disconnected" page for every case, in the app's own style
+  // offline mode: a copy of the data (and of unsaved changes) stays on this device
+  var SNAP = "kp_offline_v1", held = {}, down = false, stored = true, timer0 = 0, retryAt = 0;
+  function snapshot() { try { return JSON.parse(rGet(SNAP)); } catch (e) { return null; } }
+  function persist() {
+    clearTimeout(timer0); timer0 = 0;
+    if (!ready) return;
+    var pack = function (skip) {
+      var trim = function (o) { var r = {}; Object.keys(o).forEach(function (k) { if (!skip || k.indexOf("img:") || k in pending) r[k] = o[k]; }); return r; };
+      return JSON.stringify({ uid: uid, mem: trim(mem), base: trim(base), stamps: trim(stamps), pending: pending, held: held });
+    };
+    try { rSet(SNAP, pack(false)); stored = true; }
+    catch (e) { try { rSet(SNAP, pack(true)); stored = true; } catch (x) { stored = false; } } // full: drop saved pictures first
+  }
+  function persistSoon() { if (!timer0) timer0 = setTimeout(persist, 300); }
+  function badge(show) {
+    var d = document.getElementById("kpoffb");
+    if (!show) { if (d) d.remove(); return; }
+    if (!document.body) return addEventListener("DOMContentLoaded", function () { badge(down); });
+    if (!d) { d = document.body.appendChild(document.createElement("div")); d.id = "kpoffb"; d.dir = "rtl"; d.setAttribute("role", "status");
+      d.style.cssText = "position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);z-index:2147483646;padding:3px 12px;border-radius:0 0 10px 10px;background:#b45309;color:#fff;font:700 11px Cairo,sans-serif;white-space:nowrap;pointer-events:none"; }
+    d.textContent = stored ? "من غير نت · شغلك محفوظ على الجهاز" : "من غير نت · الذاكرة مليانة، متقفلش التطبيق";
+  }
   var lost = false; // true: data never loaded, so reload when the connection returns
   function offline(show, title) {
+    if (ready) { down = show; persist(); return badge(show); } // data is on screen: keep working
     function run() {
       var d = document.getElementById("koff");
       if (!show) { if (!d) return; if (lost) return location.reload(); return d.remove(); }
@@ -167,9 +190,9 @@
       if (stamps[x.k] === x.updated_at || !(x.k in pending)) return;
       stamps[x.k] = x.updated_at;
       if (x.v === pending[x.k]) return;
-      if (userAction && x.v !== null && pending[x.k] !== null) {
+      if ((userAction || held[x.k]) && x.v !== null && pending[x.k] !== null) {
         pending[x.k] = mem[x.k] = merge(base[x.k] || (/@|^kc:/.test(x.k) ? "[]" : base[x.k]), pending[x.k], x.v);
-      } else if (!userAction) { // automatic save (running timers): the other device wins
+      } else if (!userAction && !held[x.k]) { // automatic save (running timers): the other device wins
         delete pending[x.k];
         if (x.v === null) delete mem[x.k]; else mem[x.k] = x.v;
       }
@@ -184,6 +207,8 @@
     if (saving) return saving;
     queued = false;
     if (!Object.keys(pending).length) return Promise.resolve(true);
+    if (navigator.onLine === false) { offline(true); return Promise.resolve(false); }
+    if (down && Date.now() < retryAt) return Promise.resolve(false);
     saving = send().then(function () {
       saving = null;
       offline(false);
@@ -191,6 +216,7 @@
       return true;
     }, function () {
       saving = null;
+      retryAt = Date.now() + 5000;
       offline(true);
       return false;
     });
@@ -205,7 +231,8 @@
     if (!rows.length) return;
     (await req("POST", "/rest/v1/kv?on_conflict=owner,k&select=k,updated_at", rows, "resolution=merge-duplicates,return=representation"))
       .forEach(function (x) { stamps[x.k] = x.updated_at; });
-    Object.keys(sent).forEach(function (k) { base[k] = sent[k]; if (pending[k] === sent[k]) delete pending[k]; });
+    Object.keys(sent).forEach(function (k) { base[k] = sent[k]; if (pending[k] === sent[k]) { delete pending[k]; delete held[k]; } });
+    persist();
   }
   function schedule() {
     if (!queued) { queued = true; setTimeout(flush, 20); }
@@ -213,7 +240,7 @@
   // call before reloading the page, so nothing unsaved is lost
   window.kvFlush = async function () {
     while (Object.keys(pending).length) {
-      if (!(await flush())) await new Promise(function (ok) { setTimeout(ok, 2000); });
+      if (!(await flush())) { persist(); if (stored) return; await new Promise(function (ok) { setTimeout(ok, 2000); }); }
     }
   };
   var writes = 0;
@@ -222,6 +249,8 @@
     if (v === null) delete mem[k]; else mem[k] = v;
     if (!ready) return;
     pending[k] = v;
+    if (down || navigator.onLine === false) held[k] = 1;
+    persistSoon();
     schedule();
   }
 
@@ -313,28 +342,48 @@
 
   if (!window.SB_URL || !window.SB_KEY) return screen("<b>تعذر تشغيل التطبيق</b>");
   if (!rGet("sb_rt") && !auto()) return login();
+  var snap = snapshot(), fromCopy = false;
   try {
+    if (snap && navigator.onLine === false) throw { status: 0 };
     fresh();
     http("GET", "/rest/v1/kv?select=k,v,updated_at&k=not.like.kcf:*&limit=1000").forEach(function (x) { stamps[x.k] = x.updated_at; if (x.v !== null) mem[x.k] = base[x.k] = x.v; });
   } catch (e) {
     if (!auto() && (e.status === 400 || e.status === 401)) return login("سجّل الدخول من جديد");
     var c = e.status || 0;
+    if (snap && (!c || c >= 500)) { // no connection: open with the copy on this device
+      fromCopy = true; uid = snap.uid; mem = Object.assign(mem, snap.mem); Object.assign(base, snap.base); Object.assign(stamps, snap.stamps);
+      Object.assign(pending, snap.pending); Object.keys(pending).forEach(function (k) { held[k] = 1; });
+    } else {
     var why = c === 400 ? "الإيميل أو كلمة السر في ملف الإعدادات مرفوضين" : c === 401 || c === 403 ? "مفتاح الاتصال مرفوض" : c === 404 ? "جدول البيانات مش موجود" : c >= 500 ? "الخدمة متوقفة حالياً" : "غير متصل بالسيرفر، راجع النت";
     lost = true;
     addEventListener("online", function () { location.reload(); });
     setTimeout(function () { location.reload(); }, 8000);
     return offline(true, c && c < 500 ? why : "");
+    }
   }
+  if (!fromCopy && snap && snap.uid === uid) // changes made offline before the app was closed
+    Object.keys(snap.pending || {}).forEach(function (k) {
+      var v = snap.pending[k];
+      pending[k] = v; held[k] = 1;
+      if (v === null) delete mem[k]; else mem[k] = v;
+      if (k in snap.base) base[k] = snap.base[k]; else delete base[k];
+      if (k in snap.stamps) stamps[k] = snap.stamps[k]; else delete stamps[k];
+    });
   ready = true;
+  if (fromCopy) offline(true);
   migrate();
+  persist();
 
   // move data left in the browser by the previous version, then erase it
   var old = Object.keys(real).filter(function (k) { return /^(film_|kpst|kbst|kpusers|kblang)/.test(k); });
   old.forEach(function (k) { if (!(k in stamps)) write(k, rGet(k)); });
-  flush().then(function (ok) { if (ok) old.concat("sb_base").forEach(rDel); });
+  flush().then(function (ok) { if (ok && !fromCopy) old.concat("sb_base").forEach(rDel); });
 
   ["pointerdown", "keydown"].forEach(function (n) { addEventListener(n, function () { last = Date.now(); }, true); });
-  addEventListener("beforeunload", function (e) { if (Object.keys(pending).length) e.preventDefault(); });
+  addEventListener("beforeunload", function (e) { persist(); if (Object.keys(pending).length && !stored) e.preventDefault(); });
+  addEventListener("pagehide", persist);
+  addEventListener("offline", function () { offline(true); });
+  addEventListener("online", function () { retryAt = 0; check(); });
   function get(path) {
     return fetch(SB_URL + "/rest/v1/kv?" + path, { headers: { apikey: SB_KEY, Authorization: "Bearer " + token } })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); });
@@ -351,6 +400,7 @@
       fresh();
       var at = writes;
       var diff = (await get("select=k,updated_at&k=not.like.kcf:*&limit=1000")).filter(function (x) { return stamps[x.k] !== x.updated_at; });
+      if (down) offline(false);
       if (!diff.length) return;
       var rows = await get("select=k,v,updated_at&" + inList(diff.map(function (x) { return x.k; })));
       var el = document.activeElement;
@@ -365,7 +415,7 @@
         if (x.v === null) delete mem[x.k]; else mem[x.k] = x.v;
         changed.push(x.k);
       });
-      if (changed.length) { migrate(); redraw(changed); }
+      if (changed.length) { migrate(); redraw(changed); persistSoon(); }
     } catch (e) {}
   };
   document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
