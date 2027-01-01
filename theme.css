@@ -1,5 +1,5 @@
 /* تصميم مستوحى من نظام مستشفى اليوسف — طبقة شكل فقط */
-:root{--ac:#0d9488;--tint:#f0fdfa;--line:#e6ebf1;--brand:#14a394;--grad:linear-gradient(135deg,#0d9488,#14b8a6);--sh:0 1px 2px rgba(15,23,42,.04),0 16px 32px -24px rgba(15,23,42,.22)}
+:root{--line:#e6ebf1;--thgrad:linear-gradient(135deg,#0d9488,#14b8a6);--sh:0 1px 2px rgba(15,23,42,.04),0 16px 32px -24px rgba(15,23,42,.22)}
 html body{background:radial-gradient(900px 420px at 100% -80px,rgba(20,184,166,.10),transparent 70%),radial-gradient(700px 380px at 0 0,rgba(251,191,36,.08),transparent 70%),#f5f7f6!important;background-attachment:fixed!important}
 
 /* الشريط العلوي */
@@ -35,22 +35,20 @@ html body .sidebar .sidebar-link i{width:36px;height:36px;line-height:36px;flex:
 html body .sidebar .sidebar-link.active{background:linear-gradient(135deg,#0d9488,#14b8a6);color:#fff;box-shadow:0 10px 20px -12px rgba(13,148,136,.9)}
 html body .sidebar .sidebar-link.active i{background:rgba(255,255,255,.2)!important;color:#fff!important}
 html body .sidebar .sidebar-footer{display:none}
-#thuser{display:flex;flex:none;align-items:center;gap:12px;margin:10px 12px 12px;padding:10px;border:1px solid #e3f2ef;border-radius:18px;background:linear-gradient(135deg,#f0fdfa,#f8fafc);font-family:inherit;text-align:right;cursor:pointer}
-#thuser>i:first-child{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:var(--grad);color:#fff;font-style:normal;font-weight:800}
-#thuser span{flex:1;font-size:13px;font-weight:800;color:#0f172a}
-#thuser small{display:block;font-size:11px;color:#64748b}
 
-/* الرئيسية: أزرار سريعة + «الآن» */
+#thuser{display:flex;flex:none;align-items:center;gap:12px;margin:10px 12px 12px;padding:10px;border:1px solid #e3f2ef;border-radius:18px;background:linear-gradient(135deg,#f0fdfa,#f8fafc)}
+#thuser>i{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:13px;background:var(--thgrad);color:#fff;font-style:normal;font-weight:800}
+html body #thuser .who{flex:1;min-width:0;padding:0;border:0;background:none;font-family:Cairo,sans-serif;text-align:right;cursor:pointer}
+#thuser b{display:block;font-size:13px;color:#0f172a}
+#thuser small{display:block;font-size:11px;font-weight:700;color:#64748b}
+html body #thuser .out{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:1px solid #e5e9f0;border-radius:11px;background:#fff;color:#64748b;cursor:pointer}
+html body #thuser .out:hover{color:#dc2626;border-color:#fecaca;background:#fef2f2}
+
+/* الرئيسية: أزرار سريعة */
 #thdash{padding:8px 0 10px}
 #thdash .acts{display:flex;gap:8px;justify-content:flex-end}
 html body #thdash .acts button{height:38px;padding:0 15px;border:1px solid #e5e9f0;border-radius:10px;background:#fff;color:#334155;font:700 13px Cairo,sans-serif}
 html body #thdash .acts button.p{background:#14a394;border-color:#14a394;color:#fff;box-shadow:0 4px 12px -4px rgba(13,148,136,.55)}
-#thdash h2{margin:10px 0 8px;font-size:1rem;font-weight:800;color:#0f172a}
-#thdash .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-#thdash .st{display:flex;flex-direction:column;align-items:center;padding:14px 8px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,var(--s),#fff 60%);box-shadow:var(--sh)}
-#thdash .st i{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--b);color:var(--f)}
-#thdash .st b{font-size:24px;font-weight:800;color:var(--f);line-height:1.4}
-#thdash .st span{font-size:11.5px;font-weight:800;color:#334155}
 
 /* الكروت */
 html body #cards .mgroup{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh)}
@@ -69,31 +67,11 @@ html body .md .mdc>.mdh>b{display:flex;align-items:center;gap:8px;font-size:15px
 html body .md .mdc>.mdh>b>i{display:grid;place-items:center;width:32px;height:32px;border:1px solid #ccfbf1;border-radius:10px;background:#f0fdfa}
 html body :is(.mdh>button[aria-label="إغلاق"],#pmx){width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;border:1px solid #e5e9f0!important;border-radius:10px!important;background:#fff!important;color:#64748b!important}
 
-/* الدخول */
-html body #auth.full{background:linear-gradient(135deg,#0a1622,#0f2f2c,#0d9488)}
-html body #auth.full form{max-width:420px;border:0;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.35)}
-html body #auth.full header{background:#fff;color:#0f172a;padding:40px 40px 8px}
-html body #auth.full header small{color:#64748b;opacity:1}
-html body #auth.full header strong{font-size:22px;opacity:1}
-html body #auth.full header b{font-size:15px}
-html body #auth.full header .lg{width:84px;height:84px;margin-bottom:16px;border:0;border-radius:22px;background-color:#0d9488}
-html body #auth.full header .lg.kmark::before{background:#fff!important}
-html body #auth.full section{padding:18px 40px 40px}
-html body #auth .f{border-color:#dbe1e8;border-radius:10px}
-html body #auth input{height:42px;font-size:14px}
-html body #auth section>button:not(.l){border-radius:12px;background:#14a394;min-height:44px}
-
 /* الهاتف */
 @media(max-width:1023px){
  html body nav.bbar{right:10px;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:auto;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.95);box-shadow:var(--sh)}
  html body .page-container{padding-bottom:70px}
- #thdash .stats{grid-template-columns:1fr 1fr}
- #thdash .st{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;justify-items:start;padding:10px}
- #thdash .st i{grid-row:span 2}
- #thdash .st b{font-size:20px;line-height:1.3}
  #thdash .acts button{flex:1}
- html body #auth.full header{padding:32px 24px 8px}
- html body #auth.full section{padding:16px 24px 28px}
 }
 /* الكمبيوتر */
 @media(min-width:1024px){

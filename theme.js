@@ -21,10 +21,14 @@ var links=side.querySelector(".sidebar-links"),q=function(k){return links.queryS
   if(colors[k]){b.style.setProperty("--cb",colors[k][0]);b.style.setProperty("--cf",colors[k][1])}
   links.appendChild(b);
 });
-var user=el("button","thuser");user.onclick=function(){if(side.classList.contains("active"))go("sbx");setTimeout(function(){go("kpacc")},0)};side.appendChild(user);
+var user=el("div","thuser",'<i></i><button type="button" class="who"><b></b><small></small></button><button type="button" class="out" aria-label="تسجيل الخروج" title="تسجيل الخروج"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>');side.appendChild(user);
+function closeSide(){if(side.classList.contains("active"))go("sbx")}
+// قائمة الحساب الأصلية: منها نوع الحساب وتسجيل الخروج
+function menu(){var a=$("#kpacc"),m=$("#kpmenu");if(!a||!a.onclick||!m)return null;if(m.classList.contains("hide"))a.onclick();return m}
+user.querySelector(".who").onclick=function(){closeSide();setTimeout(function(){go("kpacc")},0)};
+user.querySelector(".out").onclick=function(){closeSide();var m=menu();if(!m)return;var b=m.querySelector('[data-m="out"],[data-m="in"]');if(b)b.click()};
 
-var dash=el("div","thdash",'<div class="acts"><button class="p" data-b="ordbtn">'+ar("plus")+' أمر التشغيل</button><button data-b="plbtn">'+ar("history")+' سجل الإنتاج</button></div><h2>الآن</h2><div class="stats">'+
- [["on","play","شغّالة","#f0fdf4","#dcfce7","#15803d"],["warn","bell","تنبيه","#fffbeb","#fef3c7","#b45309"],["off","pause","متوقفة","#fef2f2","#fee2e2","#dc2626"],["done","check","انتهت","#eff6ff","#dbeafe","#2563eb"]].map(function(t){return '<div class="st" style="--s:'+t[3]+';--b:'+t[4]+';--f:'+t[5]+'">'+ar(t[1])+'<b data-n="'+t[0]+'">0</b><span>'+t[2]+'</span></div>'}).join("")+'</div>');
+var dash=el("div","thdash",'<div class="acts"><button class="p" data-b="ordbtn">'+ar("plus")+' أمر التشغيل</button><button data-b="plbtn">'+ar("history")+' سجل الإنتاج</button></div>');
 dash.onclick=function(e){var b=e.target.closest("[data-b]");if(b)go(b.getAttribute("data-b"))};
 home.insertBefore(dash,home.firstChild);
 
@@ -33,13 +37,13 @@ function tick(){
   var d=new Date(),p=function(n){return(n<10?"0":"")+n};
   set(clock,p(d.getHours())+":"+p(d.getMinutes()));
   set(sub,p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+d.getFullYear());
-  var all=document.querySelectorAll("#cards .card"),n={on:0,warn:0,off:0,done:0};
-  all.forEach(function(c){var l=c.classList;n[l.contains("st-done")?"done":l.contains("st-warn")?"warn":l.contains("st-on")?"on":"off"]++});
-  for(var k in n)set(dash.querySelector('[data-n="'+k+'"]'),String(n[k]));
   // إخفاء الأزرار اللي مش متاحة لصلاحية المستخدم
   dash.querySelectorAll("[data-b]").forEach(function(b){var s=document.getElementById(b.getAttribute("data-b")),h=!s||s.classList.contains("hide")||s.style.display==="none";b.hidden=h});
-  var acc=$("#kpacc"),name=(acc&&acc.title)||"حسابي";
-  if(user.dataset.n!==name){user.dataset.n=name;user.innerHTML="<i></i><span><b></b><small>الحساب وتسجيل الخروج</small></span>"+ar("sign-out-alt");user.querySelector("i").textContent=name.charAt(0);user.querySelector("b").textContent=name}
+  var acc=$("#kpacc"),name=(acc&&acc.title)||"حسابي",pop=$("#kpmenu");
+  if(user.dataset.n!==name&&pop&&pop.classList.contains("hide")){
+    var tag=menu().querySelector(".tag"),type=tag?tag.textContent:"";acc.onclick();
+    user.dataset.n=name;user.querySelector("i").textContent=name.charAt(0);user.querySelector("b").textContent=name;user.querySelector("small").textContent=type;
+  }
   var c=$("#ntc");set(bell.querySelector("em"),c&&!c.classList.contains("hide")?c.textContent:"");
 }
 tick();setInterval(tick,1000);
