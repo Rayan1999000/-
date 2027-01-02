@@ -5334,6 +5334,15 @@ html body:has(#pg_home:not(.hide)) header.main-header.main-header #kpacc#kpacc{d
 html body:has(#pg_home:not(.hide)) header.main-header.main-header #kpsearch#kpsearch{position:absolute!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important;right:auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;left:10px!important}
 html body:has(#pg_home:not(.hide)) header.main-header.main-header #thbell#thbell{position:absolute!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important;right:auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;left:52px!important}
 }
+html body #kpmenu#kpmenu.under{position:fixed!important;top:var(--kt)!important;right:var(--kr)!important;left:auto!important;bottom:auto!important;width:248px!important;max-width:calc(100vw - 24px)!important;padding:8px!important;border:1px solid #e2e8f0!important;border-radius:18px!important;background:#fff!important;box-shadow:0 18px 44px rgba(15,60,56,.22)!important;overflow:visible!important}
+html body #kpmenu#kpmenu.under::before{content:"";position:absolute;top:-7px;right:var(--ka);width:12px;height:12px;background:#fff;border-top:1px solid #e2e8f0;border-left:1px solid #e2e8f0;transform:rotate(45deg);border-radius:3px 0 0 0}
+html body #kpmenu#kpmenu.under .h{position:relative;background:linear-gradient(135deg,#0f766e,#14b8a6)!important;border:0!important;border-radius:13px!important;padding:12px!important;margin-bottom:6px!important}
+html body #kpmenu#kpmenu.under .h>i{width:40px!important;height:40px!important;border:2px solid rgba(255,255,255,.75)}
+html body #kpmenu#kpmenu.under .h b,html body #kpmenu#kpmenu.under .h .tag{color:#fff!important}
+html body #kpmenu#kpmenu.under button{min-height:46px!important;border-radius:12px!important;color:#0f172a!important}
+html body #kpmenu#kpmenu.under button>span{height:32px;width:32px!important;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#e6f6f4}
+html body #kpmenu#kpmenu.under button.dng{color:#c0262d!important;margin-top:4px!important}
+html body #kpmenu#kpmenu.under button.dng>span{background:#fdeaea}
 </style>
 <script id="kpages-js">
 (function(){
@@ -5344,8 +5353,14 @@ var L=[["#pg_mach","#back"],["#pg_mat","#mat_x"],["#om","#omx"],["#pl",".mx"],["
 ["#pick","#pkbx"],["#fm","#fmx"],["#dted",null],["#askr","#askr_n"],["#asko","#asko_x"],["#ask","#askn"]];
 var stack=[],depth=0,busy=false,queued=false;
 function shown(e){return !!e&&e.getClientRects().length>0}
+
+/* قايمة الحساب تحت زرار المستخدم */
+function place(){var a=document.getElementById("kpacc"),m=document.getElementById("kpmenu");if(!m)return;
+  var on=shown(a);m.classList.toggle("under",on);if(!on)return;var r=a.getBoundingClientRect(),right=Math.max(12,document.documentElement.clientWidth-r.right-4);
+  m.style.setProperty("--kt",(r.bottom+12)+"px");m.style.setProperty("--kr",right+"px");
+  m.style.setProperty("--ka",(document.documentElement.clientWidth-r.right+r.width/2-6-right)+"px")}
 function sync(){
-  queued=false;
+  queued=false;place();
   var now=[];
   L.forEach(function(p){var e=document.querySelector(p[0]);if(!shown(e))return;now.push({e:e,x:p[1]});
     if(PAGES.indexOf(e.id)>=0||e.classList.contains("ac-ed"))e.classList.add("kpage")});
