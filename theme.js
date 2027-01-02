@@ -66,8 +66,8 @@ tick();setInterval(tick,1000);
 var wide=matchMedia("(min-width:1024px)"),moved=[];
 document.addEventListener("pointerdown",function(e){
   if(!wide.matches||e.button||e.target.closest("button,input,select,a,label"))return;
-  var h=e.target.closest(".mdh,.ohead,.chead,.sheet>.top");if(!h)return;
-  var box=h.closest(".mdc,.osheet,.csheet,.onbox,.sheet");if(!box)return;
+  var h=e.target.closest(".mdh,.ohead,.chead,.sheet>.top,.mathead");if(!h)return;
+  var box=h.closest(".mdc,.osheet,.csheet,.onbox,.sheet,.matbox");if(!box)return;
   var p=(box.style.translate||"0px 0px").split(" "),ox=parseFloat(p[0])||0,oy=parseFloat(p[1])||0,r=h.getBoundingClientRect(),sx=e.clientX,sy=e.clientY;
   function mv(v){
     var dx=Math.max(80-r.right,Math.min(innerWidth-80-r.left,v.clientX-sx)),dy=Math.max(-r.top,Math.min(innerHeight-r.bottom,v.clientY-sy));

@@ -5278,5 +5278,85 @@ html body #usr#usr#usr#usr .ac-ed section{columns:2;column-gap:14px}
 html body #usr#usr#usr#usr .ac-ed section>*{break-inside:avoid;margin-top:0}
 }
 </style>
+<style>
+/* نافذة الخامات على سطح المكتب */
+@media(min-width:1024px){
+html body .page-container>#pg_mat#pg_mat:not(.hide){background:rgba(15,23,42,.6)}
+html body #pg_mat#pg_mat .matbox{width:100%!important;max-width:min(1040px,100%)!important;max-height:calc(100vh - 48px)!important;padding:0 18px 18px!important;font-size:16px}
+html body #pg_mat#pg_mat :is(#now,#bysilo,#silos):not(.hide){display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;align-items:start}
+html body #pg_mat#pg_mat :is(#now,#bysilo,#silos)>*{margin:0;min-width:0}
+html body #pg_mat .mathead{cursor:move;user-select:none;touch-action:none}
+}
+</style>
+<style>
+/* زرار الدخول */
+html body #auth button:not(#_#_#){min-height:46px!important;height:auto!important;flex:none!important;padding:10px 18px!important;font-size:1rem!important;font-weight:800;line-height:1.4!important;background:#fff!important;color:#0f766e!important;border:0!important;border-radius:12px!important}
+</style>
+<style id="kpages">
+@media (max-width:767px){
+html body:has(#pg_home:not(.hide)) .main-header .header-title #hicon#hicon#hicon{display:inline-block!important;width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;border-radius:10px!important;background:url("icon-r-192.png") center/cover no-repeat!important;box-shadow:none!important}
+html body:has(#pg_home:not(.hide)) .main-header .header-title #hicon#hicon#hicon::before{content:none!important}
+html body:has(#pg_home:not(.hide)) .main-header .header-title #titleText#titleText{font-size:0!important}
+html body:has(#pg_home:not(.hide)) .main-header .header-title #titleText#titleText::after{content:"كراوية باك";font-size:17px}
+}
+@media (max-width:380px){html body nav.bbar.bbar{padding-inline:2px!important;gap:2px!important}html body nav.bbar.bbar>*{flex:1 1 0!important;min-width:0!important;padding-inline:0!important;font-size:10px!important;white-space:normal!important;line-height:1.25!important;text-align:center!important}}
+html body #pg_mach:has(#setup:not(.hide)) .top.top{display:none!important}
+html body :is(#back#back#back,#mat_x#mat_x#mat_x,#setup_x#setup_x#setup_x){font-size:0!important}
+html body :is(#back#back#back,#mat_x#mat_x#mat_x,#setup_x#setup_x#setup_x)>*{display:none!important}
+html body :is(#back#back#back,#mat_x#mat_x#mat_x,#setup_x#setup_x#setup_x)::before{content:"→";font:24px/1 sans-serif;color:#0f172a}
+html body #pg_mach#pg_mach#pg_mach:not(.hide),html body #pg_mat#pg_mat#pg_mat:not(.hide){position:fixed!important;inset:0!important;z-index:2400!important;margin:0!important;max-width:none!important;width:auto!important;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)!important;background:#f4f6f9!important;backdrop-filter:none!important;display:block!important;overflow-y:auto!important}
+html body #pg_mach#pg_mach#pg_mach:not(.hide) .sheet.sheet,html body #pg_mat#pg_mat#pg_mat:not(.hide) .matbox.matbox,html body #pg_mach#pg_mach#pg_mach:not(.hide) #setup.md:not(.hide) .mdc.mdc{box-sizing:border-box!important;position:static!important;transform:none!important;width:100%!important;max-width:900px!important;height:auto!important;min-height:100%!important;max-height:none!important;margin:0 auto!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+html body #pg_mach#pg_mach#pg_mach:not(.hide) #setup.md:not(.hide){position:static!important;display:block!important;padding:0!important;background:none!important;backdrop-filter:none!important}
+html body #nt#nt#nt#nt.kpage{padding:env(safe-area-inset-top,0px) 0 0!important}
+html body #nt#nt#nt.kpage .mdc{height:100%!important;min-height:100%!important}
+html body #nt.kpage.kpage.kpage,html body #sc.kpage.kpage{padding-inline:0!important;padding-bottom:0!important}
+html body #nt.kpage.kpage .mdc.mdc{margin:0!important;width:100%!important;height:100%!important;min-height:100%!important;border:0!important;border-radius:0!important}
+html body :is(#om,#pl,#sc,#dt,#nt,#cm,#pm,#md).kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx){border:1px solid #dbe5ee!important;border-radius:50%!important;background:#fff!important;color:#0f172a!important;box-shadow:none!important;padding:0!important}
+html body #om.kpage.kpage,html body #pl.kpage.kpage,html body #sc.kpage.kpage,html body #dt.kpage.kpage,html body #nt.kpage.kpage,html body #cm.kpage.kpage,html body #pm.kpage.kpage,html body .ac-ed.kpage.kpage,html body #md.kpage.kpage{inset:0!important;margin:0!important;width:auto!important;max-width:none!important;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)!important;background:#f4f6f9!important;align-items:stretch!important;justify-content:center!important;flex-direction:row!important}
+html body #om.kpage.kpage :is(.mdc,.osheet,.pmsheet,.csheet,.ac-card),html body #pl.kpage.kpage :is(.mdc,.osheet,.pmsheet,.csheet,.ac-card),html body #sc.kpage.kpage :is(.mdc,.osheet,.pmsheet,.csheet,.ac-card),html body #dt.kpage.kpage :is(.mdc,.osheet,.pmsheet,.csheet,.ac-card),html body #nt.kpage.kpage :is(.mdc,.osheet,.pmsheet,.csheet,.ac-card),html body #cm.kpage.kpage :is(.mdc,.osheet,.pmsheet,.csheet,.ac-card),html body #pm.kpage.kpage :is(.mdc,.osheet,.pmsheet,.csheet,.ac-card),html body .ac-ed.kpage.kpage :is(.mdc,.osheet,.pmsheet,.csheet,.ac-card),html body #md.kpage.kpage :is(.mdc,.osheet,.pmsheet,.csheet,.ac-card){box-sizing:border-box!important;width:100%!important;max-width:900px!important;height:100%!important;max-height:none!important;margin:0 auto!important;border-radius:0!important;box-shadow:none!important;overflow-y:auto!important}
+html body #om.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x),html body #pl.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x),html body #sc.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x),html body #dt.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x),html body #nt.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x),html body #cm.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x),html body #pm.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x),html body .ac-ed.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x),html body #md.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x){order:-1;font-size:0!important;width:44px!important;min-width:44px!important;height:44px!important}
+html body #om.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)>*,html body #pl.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)>*,html body #sc.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)>*,html body #dt.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)>*,html body #nt.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)>*,html body #cm.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)>*,html body #pm.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)>*,html body .ac-ed.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)>*,html body #md.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)>*{display:none!important}
+html body #om.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)::before,html body #pl.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)::before,html body #sc.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)::before,html body #dt.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)::before,html body #nt.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)::before,html body #cm.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)::before,html body #pm.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)::before,html body .ac-ed.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)::before,html body #md.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)::before{content:"→";font-size:24px;line-height:1}
+</style>
+<script id="kpages-js">
+(function(){
+var PAGES=["om","pl","sc","dt","nt","cm","pm"];
+/* الترتيب: العنصر وزرار إغلاقه */
+var L=[["#pg_mach","#back"],["#pg_mat","#mat_x"],["#om","#omx"],["#pl",".mx"],["#sc","#scx"],["#dt",".mx"],["#nt",".mx"],["#cm","#cmx"],["#pm","#pmx"],[".ac-ed",".ac-x"],
+["#kchat","#kcx"],["#kchd","#kcback"],["#md","#mdx"],["#po","#pox"],["#sr","#srx"],["#ig","#igx"],["#pwm","[data-x]"],["#fsh","button"],
+["#pick","#pkbx"],["#fm","#fmx"],["#dted",null],["#askr","#askr_n"],["#asko","#asko_x"],["#ask","#askn"]];
+var stack=[],depth=0,busy=false,queued=false;
+function shown(e){return !!e&&e.getClientRects().length>0}
+function sync(){
+  queued=false;
+  var now=[];
+  L.forEach(function(p){var e=document.querySelector(p[0]);if(!shown(e))return;now.push({e:e,x:p[1]});
+    if(PAGES.indexOf(e.id)>=0||e.classList.contains("ac-ed"))e.classList.add("kpage")});
+  var md=document.getElementById("md");
+  var nt=document.getElementById("nt");
+  if(shown(nt)&&nt.style.paddingTop!=="env(safe-area-inset-top, 0px)"){nt.style.setProperty("padding","env(safe-area-inset-top,0px) 0 0","important");var c=nt.querySelector(".mdc");c.style.setProperty("height","100%","important");c.style.setProperty("min-height","100%","important");c.style.setProperty("max-height","none","important")}
+  document.querySelectorAll(".kpage :is(.mdc,.osheet,.pmsheet,.csheet,.ac-card)").forEach(function(c){if(c.style.maxWidth!=="900px")c.style.setProperty("max-width","900px","important"),c.style.setProperty("width","100%","important")});
+  if(md)md.classList.toggle("kpage",shown(md)&&shown(document.getElementById("pl")));
+  stack=stack.filter(function(s){return now.some(function(n){return n.e===s.e})});
+  now.forEach(function(n){if(!stack.some(function(s){return s.e===n.e}))stack.push(n)});
+  if(busy)return;
+  while(depth<stack.length){depth++;history.pushState({kpd:depth},"")}
+  if(depth>stack.length){var d=stack.length-depth;depth=stack.length;busy=true;history.go(d)}
+}
+function later(){if(!queued){queued=true;setTimeout(sync,0)}}
+addEventListener("popstate",function(ev){
+  var to=(ev.state&&ev.state.kpd)||0;
+  if(busy){busy=false;depth=to;later();return}
+  if(to>stack.length){depth=to;later();return}
+  depth=to;
+  var top=stack[stack.length-1];
+  if(top){var b=top.x&&top.e.querySelector(top.x);if(b)b.click();else if(top.e.id==="dted")top.e.remove()}
+  later();
+});
+depth=(history.state&&history.state.kpd)||0;
+new MutationObserver(later).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class","hidden","style"]});
+later();
+})();
+</script>
 </body>
 </html>
