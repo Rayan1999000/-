@@ -1,5 +1,5 @@
-// karawia-v126: the app opens without internet. Data is handled by cloud.js; this only keeps the app files.
-var CACHE = "karawia-v126";
+// karawia-v127: the app opens without internet. Data is handled by cloud.js; this only keeps the app files.
+var CACHE = "karawia-v127";
 var SHELL = ["./", "index.html", "config.js", "cloud.js", "export.js", "status.js", "chat.js", "theme.css", "theme.js", "manifest.webmanifest", "icon-r-192.png", "icon-r-512.png", "icon-t-192.png", "icon-t-512.png"];
 var CDN = ["https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css", "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-solid-900.woff2", "https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap", "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"];
 var HOSTS = /^(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)$/;

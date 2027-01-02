@@ -5317,6 +5317,23 @@ html body #om.kpage.kpage :is(.mdc,.osheet,.pmsheet,.csheet,.ac-card),html body 
 html body #om.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x),html body #pl.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x),html body #sc.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x),html body #dt.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x),html body #nt.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x),html body #cm.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x),html body #pm.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x),html body .ac-ed.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x),html body #md.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x){order:-1;font-size:0!important;width:44px!important;min-width:44px!important;height:44px!important}
 html body #om.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)>*,html body #pl.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)>*,html body #sc.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)>*,html body #dt.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)>*,html body #nt.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)>*,html body #cm.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)>*,html body #pm.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)>*,html body .ac-ed.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)>*,html body #md.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)>*{display:none!important}
 html body #om.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)::before,html body #pl.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)::before,html body #sc.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)::before,html body #dt.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)::before,html body #nt.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)::before,html body #cm.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)::before,html body #pm.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)::before,html body .ac-ed.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)::before,html body #md.kpage.kpage :is(#omx,#cmx,#pmx,#scx,#mdx,.mx,.ac-x)::before{content:"→";font-size:24px;line-height:1}
+@media (max-width:767px){
+html body:has(#pg_home:not(.hide)) header.main-header.main-header{min-height:60px!important}
+html body:has(#pg_home:not(.hide)) header.main-header.main-header .header-center{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;padding:0!important;width:max-content!important;flex:none!important;pointer-events:none}
+html body:has(#pg_home:not(.hide)) header.main-header.main-header .header-title{display:flex!important;align-items:center!important;gap:8px!important;margin:0!important;white-space:nowrap!important}
+html body:has(#pg_home:not(.hide)) header.main-header.main-header #kpacc#kpacc{position:absolute!important;right:10px!important;left:auto!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important}
+}
+@media (max-width:359px){
+html body:has(#pg_home:not(.hide)) header.main-header.main-header .header-btn.header-btn{width:34px!important;height:34px!important;min-width:34px!important}
+html body:has(#pg_home:not(.hide)) header.main-header.main-header #hicon#hicon#hicon{width:28px!important;height:28px!important;min-width:28px!important}
+html body:has(#pg_home:not(.hide)) header.main-header.main-header #titleText#titleText::after{font-size:14px!important}
+}
+@media (max-width:767px){
+html body:has(#pg_home:not(.hide)) header.main-header.main-header #homebtn#homebtn{display:none!important}
+html body:has(#pg_home:not(.hide)) header.main-header.main-header #kpacc#kpacc{display:inline-flex!important;align-items:center!important;justify-content:center!important}
+html body:has(#pg_home:not(.hide)) header.main-header.main-header #kpsearch#kpsearch{position:absolute!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important;right:auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;left:10px!important}
+html body:has(#pg_home:not(.hide)) header.main-header.main-header #thbell#thbell{position:absolute!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important;right:auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;left:52px!important}
+}
 </style>
 <script id="kpages-js">
 (function(){
